@@ -1,0 +1,12 @@
+COACH TASCABILE - versione da installare sul telefono
+
+1. Su github.com (account personale) crea un repository pubblico, per esempio "coach".
+2. Clicca "uploading an existing file" e trascina TUTTO il contenuto di questa cartella
+   (index.html, sw.js, manifest.webmanifest e le cartelle fonts e icons). Poi "Commit changes".
+3. Settings > Pages > Source: "Deploy from a branch" > Branch: main, cartella / (root) > Save.
+4. Dopo un paio di minuti l'app è su https://TUO-UTENTE.github.io/coach/
+5. iPhone: aprila con Safari > Condividi > "Aggiungi alla schermata Home".
+   Android: aprila con Chrome > menu > "Installa app".
+
+I tuoi dati restano sul telefono. Per portare le modifiche fatte dal Coach in Claude:
+in Claude, Progressi > "Copia i dati"; nell'app installata, Progressi > "Incolla i dati".
