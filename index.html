@@ -327,6 +327,70 @@ a.btn{text-decoration:none}
 .send svg{width:19px;height:19px}
 .send:disabled{opacity:.3;cursor:default}
 .composer:focus-within .in{box-shadow:var(--shadow),0 0 0 2px var(--ink)}
+/* Schermi più grandi: tablet e computer */
+.exleft,.exright,.wleft{display:contents}
+.wv:not(.cardv) .wname{order:1}.wv:not(.cardv) .wleft,.wv:not(.cardv) .wleft>.stage{order:2}.wv:not(.cardv) .setcard{order:3}
+@media (min-width:640px){
+  .app{max-width:640px}
+  .view{padding-left:28px;padding-right:28px}
+}
+@media (min-width:960px){
+  .app{max-width:1240px}
+  body:has(.nav) .app{padding-left:112px}
+  .view{padding:36px 40px 120px;row-gap:24px}
+  .view.no-nav{padding-bottom:130px}
+  .hello h1{font-size:44px}
+  .dayhead h1,.wname h1{font-size:46px}
+  .nav{top:0;bottom:0;right:auto;width:112px;padding:20px 0 20px 16px;display:flex}
+  .nav .in{max-width:none;height:100%;display:flex;flex-direction:column;gap:4px;padding:14px 8px;border-radius:28px}
+  .nav a{padding:12px 4px 10px;font-size:12px}
+  .nav a svg{width:24px;height:24px}
+  .sticky{background:linear-gradient(to top,var(--bg) 55%,transparent)}
+  .sticky .in{max-width:1160px;display:flex;justify-content:flex-end;gap:8px}
+  .sticky .btn{width:380px}
+  .sticky .in[style]{display:flex!important;justify-content:flex-end}
+
+  .home{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  .home>.hello{grid-column:1/-1}
+  .home>.next{grid-column:1;grid-row:2;min-height:300px;padding:28px}
+  .home>.next h2{font-size:42px}
+  .home>.next .fig-bg{width:300px}
+  .home>.week{grid-column:1;grid-row:3}
+  .home>.tipcard{grid-column:1;grid-row:4}
+  .home>.days{grid-column:2;grid-row:2/5}
+  .home .day{padding:16px 18px 16px 16px}
+
+  .dayv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:32px;align-items:start}
+  .dayv>.top{grid-column:1/-1}
+  .dayv>.dayhead,.dayv>.stats,.dayv>.warmb,.dayv>.cardiob{grid-column:1}
+  .dayv>.exb{grid-column:2;grid-row:2/span 4}
+  .dayv .thumb{width:96px;height:74px}
+  .dayv .exrow{grid-template-columns:22px 96px 1fr 20px;padding:12px 16px}
+
+  .exv{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:36px;align-items:start}
+  .exv>.top,.exv>.dayhead{grid-column:1/-1}
+  .exleft{display:flex;flex-direction:column;gap:16px;grid-column:1;position:sticky;top:24px}
+  .exright{display:flex;flex-direction:column;gap:16px;grid-column:2}
+
+  .wv:not(.cardv){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:36px;align-items:start}
+  .wv:not(.cardv)>.wtop,.wv:not(.cardv)>.segs{grid-column:1/-1}
+  .wv:not(.cardv)>.wname{grid-column:2;grid-row:3}
+  .wv:not(.cardv)>.wleft{display:block;grid-column:1;grid-row:3/span 2;position:sticky;top:24px}
+  .wv:not(.cardv)>.setcard{grid-column:2;grid-row:4}
+  .cardv{max-width:820px;margin:0 auto;width:100%}
+
+  .libv,.progv,.guidev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start}
+  .libv>.hello,.libv>.search,.progv>.hello,.progv>.stats,.progv>.empty,.progv>p,.guidev>.hello{grid-column:1/-1}
+
+  .coachv,.coachsa,.donev{max-width:820px;margin:0 auto;width:100%}
+  .composer{left:112px;bottom:24px}
+  .composer .in{max-width:780px}
+  .coachv{padding-bottom:140px}
+  #toast{bottom:32px}
+}
+@media (min-width:1280px){
+  .view{padding-left:56px;padding-right:56px}
+}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 </style>
 </head>
@@ -874,7 +938,7 @@ function vHome(){
   const nd = nextDay();
   const resume = S.session && !S.session.finished;
   const fig = EX[nd.ex[0]];
-  return `<main class="view">
+  return `<main class="view home">
     <header class="hello"><h1>${saluto}.</h1><p>${doneWeek? `${doneWeek} di 3 allenamenti fatti questa settimana.` : 'Tre allenamenti a settimana, un giorno di riposo in mezzo.'}</p></header>
     <section class="week" aria-label="Settimana">${week}</section>
     <section class="next" style="--c:${nd.color}">
@@ -897,16 +961,16 @@ function vHome(){
 function vDay(id){
   const d=dayById(id); setColor(d.color);
   const sets=d.ex.reduce((a,k)=>a+IT(d.id,k).sets,0);
-  return `<main class="view no-nav">
+  return `<main class="view dayv no-nav">
     <div class="top"><button class="iconbtn" data-go="home" aria-label="Indietro">${I.back}</button><span class="eyebrow">Giorno ${d.letter} di 3</span><span style="width:44px"></span></div>
     <header class="dayhead"><span class="pill"><span class="dot"></span>${d.name}</span><h1>${d.title}</h1><p>${d.sub}. Riposa un giorno prima del prossimo allenamento.</p></header>
     <section class="stats"><div><b>${dayMinutes(d)}′</b><small>Durata</small></div><div><b>${d.ex.length}</b><small>Esercizi</small></div><div><b>${sets}</b><small>Serie totali</small></div></section>
-    <section class="block"><div class="block-h"><b>Riscaldamento</b><small>7 min</small></div><ul class="warm">${d.warm.map(w=>`<li><span>${w[0]}</span>${warmText(d,w)}</li>`).join('')}</ul></section>
-    <section class="block" aria-label="Esercizi">
+    <section class="block warmb"><div class="block-h"><b>Riscaldamento</b><small>7 min</small></div><ul class="warm">${d.warm.map(w=>`<li><span>${w[0]}</span>${warmText(d,w)}</li>`).join('')}</ul></section>
+    <section class="block exb" aria-label="Esercizi">
       <div class="block-h"><b>Esercizi</b><small>Tocca per vedere come si fa</small></div>
       ${d.ex.map((k,i)=>{ const e=IT(d.id,k); return `<button class="exrow" data-go="ex-${k}"><span class="n">${i+1}</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small><i>${e.sets} × ${e.reps}</i><span>· recupero ${fmtRest(e.rest)}</span></small></span><span class="chev">${I.chev}</span></button>`; }).join('')}
     </section>
-    <section class="block"><div class="cardio"><span class="ic">${I[d.cardio.icon]}</span><span><b>Per finire: ${d.cardio.name} · ${d.cardio.min}′</b><small>${d.cardio.detail}</small></span></div></section>
+    <section class="block cardiob"><div class="cardio"><span class="ic">${I[d.cardio.icon]}</span><span><b>Per finire: ${d.cardio.name} · ${d.cardio.min}′</b><small>${d.cardio.detail}</small></span></div></section>
   </main>
   <div class="sticky"><div class="in"><button class="btn" data-start="${d.id}">${I.play}Inizia l’allenamento</button></div></div>`;
 }
@@ -915,12 +979,13 @@ function vEx(id){
   const d=dayOfEx(id), e=IT(d.id,id); setColor(d.color);
   const backTo = S.returnTo || ('day-'+d.id);
   const tempo = e.hold ? '' : `<b>Ritmo:</b> circa ${Math.round(e.up)} secondo in spinta${e.squeeze?', 1 di pausa':''} e ${Math.round(e.down)} secondi per tornare. L’animazione segue questo ritmo.`;
-  return `<main class="view no-nav">
+  return `<main class="view exv no-nav">
     <div class="top"><button class="iconbtn" data-go="${backTo}" aria-label="Indietro">${I.back}</button><span class="eyebrow">${e.equip}</span><span style="width:44px"></span></div>
     <header class="dayhead"><span class="pill"><span class="dot"></span>${d.ex.includes(id)?`Giorno ${d.letter} · ${d.name}`:'Fuori dalla scheda'}</span><h1>${e.name}</h1></header>
-    ${stageHTML(e)}
+    <div class="exleft">${stageHTML(e)}
     <section class="facts"><div class="fact"><b>${e.sets}</b><small>Serie</small></div><div class="fact"><b>${e.reps}</b><small>${e.hold?'Secondi':'Ripetizioni'}</small></div><div class="fact"><b>${fmtRest(e.rest)}</b><small>Recupero</small></div></section>
-    <section class="chips" aria-label="Muscoli">${e.primary.map(m=>`<span class="chip p">${m}</span>`).join('')}${e.secondary.map(m=>`<span class="chip s">${m}</span>`).join('')}</section>
+    <section class="chips" aria-label="Muscoli">${e.primary.map(m=>`<span class="chip p">${m}</span>`).join('')}${e.secondary.map(m=>`<span class="chip s">${m}</span>`).join('')}</section></div>
+    <div class="exright">
     <section class="block"><div class="block-h"><b>Prima di iniziare</b><small>Regolazione</small></div><div class="guide">${e.setup.map((s,i)=>`<div class="gstep"><span class="k">${i+1}</span><p>${s}</p></div>`).join('')}</div></section>
     <section class="block"><div class="block-h"><b>Esecuzione</b><small>Passo per passo</small></div><div class="guide">${e.steps.map((s,i)=>`<div class="gstep"><span class="k">${i+1}</span><p>${s}</p></div>`).join('')}</div></section>
     <section class="block"><div class="block-h"><b>Errori da evitare</b></div><div class="guide">${e.errors.map(s=>`<div class="gstep err"><span class="k">${I.x}</span><p>${s}</p></div>`).join('')}</div></section>
@@ -928,7 +993,7 @@ function vEx(id){
     ${e.type==='kg'?`<div class="note"><b>Peso giusto:</b> alla fine della serie devi sentire che ne avresti fatte ancora 2 o 3, non di più.${e.perSide?' Il peso indicato è per ogni manubrio.':''}</div>`:''}
     ${tempo?`<div class="note">${tempo}</div>`:''}
     <div class="note"><b>Macchina occupata?</b> ${e.alt}</div>
-    <button class="btn ghost" data-ask="${id}">${I.chat}Chiedi al coach su questo esercizio</button>
+    <button class="btn ghost" data-ask="${id}">${I.chat}Chiedi al coach su questo esercizio</button></div>
   </main>`;
 }
 
@@ -936,7 +1001,7 @@ function vLib(){
   setColor(null);
   const f=S.libFilter;
   const groups = DAYS.filter(d=>f==='all'||f===d.id);
-  return `<main class="view">
+  return `<main class="view libv">
     <header class="hello"><h1>Esercizi</h1><p>Tutti i movimenti della scheda, con la tecnica spiegata.</p></header>
     <div class="search" role="group" aria-label="Filtra">${[['all','Tutti'],['a','Push'],['b','Pull'],['c','Gambe']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     ${groups.map(d=>`<section class="block" style="--c:${d.color}"><div class="block-h"><b>${d.title}</b><small>Giorno ${d.letter}</small></div>${d.ex.map((k,i)=>{const e=EX[k];return `<button class="exrow" data-go="ex-${k}"><span class="n">${i+1}</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${e.primary.join(', ')}</small></span><span class="chev">${I.chev}</span></button>`;}).join('')}</section>`).join('')}
@@ -951,7 +1016,7 @@ function vProg(){
   const last=DATA.last;
   const tot=h.length, vol=h.reduce((a,x)=>a+(x.vol||0),0);
   const prs = Object.keys(last).filter(k=>EX[k] && EX[k].type==='kg' && last[k].length);
-  return `<main class="view">
+  return `<main class="view progv">
     <header class="hello"><h1>Progressi</h1><p>Ogni serie che segni finisce qui.</p></header>
     <section class="stats"><div><b>${tot}</b><small>Allenamenti</small></div><div><b>${Math.round(vol/100)/10}t</b><small>Kg sollevati</small></div><div><b>${h.length?mmss((h.reduce((a,x)=>a+x.dur,0)/h.length)).split(':')[0]+'′':'—'}</b><small>Durata media</small></div></section>
     ${tot?`<section class="block"><div class="block-h"><b>Storico</b></div>${h.slice(0,20).map(x=>{const d=dayById(x.day);const dt=new Date(x.date);return `<div class="hist" style="--dc:${d.color}"><span class="badge">${d.letter}</span><span><b>${d.title}</b><small>${dt.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</small></span><span class="r">${Math.round(x.dur/60)}′<small>${x.sets} serie</small></span></div>`;}).join('')}</section>`
@@ -964,7 +1029,7 @@ function vProg(){
 
 function vGuide(){
   setColor(null);
-  return `<main class="view">
+  return `<main class="view guidev">
     <header class="hello"><h1>Guida</h1><p>Quello che ti direbbe un istruttore il primo giorno.</p></header>
     <section class="block"><div class="art"><h3>Come scegliere il peso</h3><p>Usa un peso con cui arrivi in fondo alla serie sentendo che ne avresti fatte ancora 2 o 3. La prima settimana parti leggero e segna i pesi: servono per le volte successive.</p></div></section>
     <section class="block"><div class="art"><h3>Quando aumentare</h3><p>Quando fai il numero più alto di ripetizioni (per esempio 12 su 10–12) in tutte le serie e con buona tecnica, la volta dopo aumenta di poco: una piastra sulle macchine, 1 kg sui manubri.</p></div></section>
@@ -992,11 +1057,11 @@ function vWorkout(){
   const last=DATA.last[e.id];
   const segs=s.ex.map((k,i)=>{ if(i<s.i) return '<i class="d"></i>'; if(i===s.i){ const p=Math.round(L.filter(x=>x.done).length/L.length*100); return `<i class="c" style="--p:${p}%"></i>`; } return '<i></i>'; }).join('')+'<i></i>';
   const unit = e.type==='time'?'s':'';
-  return `<main class="view no-nav">
+  return `<main class="view wv no-nav">
     <div class="wtop"><button class="iconbtn" data-quit aria-label="Esci dall’allenamento">${I.x}</button><div class="mid"><b>Giorno ${d.letter} · ${d.name}</b><small data-elapsed>${mmss((Date.now()-s.start)/1000)}</small></div><button class="iconbtn" data-go="day-${d.id}" aria-label="Vedi la scheda">${I.list}</button></div>
     <div class="segs" aria-label="Avanzamento">${segs}</div>
     <div class="wname"><small>Esercizio ${s.i+1} di ${s.ex.length} · ${e.equip}</small><h1>${e.name}</h1><button class="how" data-how="${e.id}">${I.book}Rivedi la tecnica</button></div>
-    ${stageHTML(e)}
+    <div class="wleft">${stageHTML(e)}</div>
     <section class="setcard">
       <div class="sh"><b>Serie ${j+1} di ${L.length}</b><small>Obiettivo ${e.reps}${e.type==='time'?'':' rip'}</small></div>
       <div class="steppers">
@@ -1014,7 +1079,7 @@ function vWorkout(){
 function vCardio(){
   const s=S.session, d=dayById(s.day); setColor(d.color);
   const running = s.cardioEnd && s.cardioEnd>Date.now();
-  return `<main class="view no-nav">
+  return `<main class="view wv cardv no-nav">
     <div class="wtop"><button class="iconbtn" data-quit aria-label="Esci dall’allenamento">${I.x}</button><div class="mid"><b>Giorno ${d.letter} · ${d.name}</b><small data-elapsed>${mmss((Date.now()-s.start)/1000)}</small></div><span></span></div>
     <div class="segs">${s.ex.map(()=>'<i class="d"></i>').join('')}<i class="c" style="--p:0%"></i></div>
     <div class="wname"><small>Ultimo passo</small><h1>${d.cardio.name}</h1></div>
@@ -1026,7 +1091,7 @@ function vCardio(){
 
 function vDone(){
   const x=S.lastDone, d=dayById(x.day); setColor(d.color);
-  return `<main class="view no-nav">
+  return `<main class="view donev no-nav">
     <div class="done-hero"><div class="big">${I.check}</div><h1>Fatto. Ottimo lavoro.</h1><p>Giorno ${d.letter} completato. Domani riposo, poi ${nextDay().name}.</p></div>
     <section class="stats"><div><b>${Math.round(x.dur/60)}′</b><small>Durata</small></div><div><b>${x.sets}</b><small>Serie</small></div><div><b>${x.vol>=1000?(Math.round(x.vol/100)/10)+'t':x.vol+' kg'}</b><small>Volume</small></div></section>
     <div class="note"><b>Prima di andare:</b> passa la salvietta sulle sedute e bevi un bicchiere d’acqua.</div>
@@ -1247,7 +1312,7 @@ function chatHTML(){
 }
 function vCoach(){
   setColor(null);
-  if(STANDALONE) return `<main class="view">
+  if(STANDALONE) return `<main class="view coachsa">
     <header class="hello"><h1>Coach</h1><p>Tecnica, pesi e modifiche alla scheda.</p></header>
     <section class="cintro"><span class="avatar" aria-hidden="true"></span><div><b>Il Coach vive in Claude</b><p>Per chiedergli qualcosa apri l’app in Claude: lì conosce la tua scheda e può modificarla.</p></div></section>
     <a class="btn" href="${CLAUDE_URL}" target="_blank" rel="noopener">${I.chat}Apri il Coach in Claude</a>

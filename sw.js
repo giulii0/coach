@@ -1,5 +1,5 @@
 // Coach Tascabile: funziona anche senza connessione in sala.
-const CACHE = 'coach-v1';
+const CACHE = 'coach-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/fonts.css',
   './fonts/bricolage-grotesque-latin-500-normal.woff2', './fonts/bricolage-grotesque-latin-700-normal.woff2', './fonts/bricolage-grotesque-latin-800-normal.woff2',
   './fonts/figtree-latin-400-normal.woff2', './fonts/figtree-latin-500-normal.woff2', './fonts/figtree-latin-600-normal.woff2', './fonts/figtree-latin-700-normal.woff2',
