@@ -290,8 +290,25 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;text-w
 a.btn{text-decoration:none}
 .dtext{width:100%;height:130px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:none}
 .derr{color:var(--warn);font-size:14px;min-height:1px}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:14px;font-weight:600;font-size:14.5px;z-index:80;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:14px;font-weight:600;font-size:14.5px;z-index:80;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+/* Riscaldamento, alternative */
+.wu{padding:2px 0 8px}
+.wu-ph{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:10px 16px}
+.wu-ph .k{width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--c) 13%,var(--surface));color:var(--c);font-family:var(--display);font-weight:800;display:grid;place-items:center;font-size:14px}
+.wu-ph b{display:block;font-weight:700}
+.wu-ph p{color:var(--muted);font-size:14px;margin-top:3px}
+.wu-ph p b{display:inline;color:var(--ink);font-weight:600}
+.wu-mv{display:grid;grid-template-columns:64px 1fr 20px;gap:12px;align-items:center;padding:5px 16px 5px 58px;width:100%;text-align:left}
+.wu-mv b{display:block;font-weight:700;font-size:15px}
+.wu-mv small{color:var(--muted);font-size:13px}
+.thumb.sm{width:64px;height:50px;border-radius:12px}
+.ramp{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.ramp b{font-weight:700}.ramp p{color:var(--muted);font-size:14px}
+.swap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.swap button{border-radius:999px;padding:6px 11px;background:var(--surface);box-shadow:var(--shadow);font-weight:600;font-size:13px;color:var(--ink)}
+.skip{height:40px;font-weight:700;color:var(--muted);font-size:14.5px}
+.setcard .guide .gstep+.gstep{border-top:0}
 /* Coach */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .coachv{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
@@ -386,7 +403,6 @@ a.btn{text-decoration:none}
   .composer{left:112px;bottom:24px}
   .composer .in{max-width:780px}
   .coachv{padding-bottom:140px}
-  #toast{bottom:32px}
 }
 @media (min-width:1280px){
   .view{padding-left:56px;padding-right:56px}
@@ -438,7 +454,7 @@ const I = {
 
 /* ---------- Motore di animazione: figura con lunghezze fisse, angoli interpolati ---------- */
 const LEN = {torso:56, neck:7, head:11, ua:32, fa:29, th:44, sh:42, ft:15};
-const ANG = new Set(['t','h','u','f','th','sh','ft','u2','f2','th2','sh2','ft2']);
+const ANG = new Set(['t','h','u','f','th','sh','ft','u2','f2','th2','sh2','ft2','uL','fL']);
 const rad = a => a*Math.PI/180;
 const P = (p,a,l) => [p[0]+Math.cos(rad(a))*l, p[1]+Math.sin(rad(a))*l];
 const lp = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
@@ -464,8 +480,9 @@ function frontJ(p){
   const J={cx,sy,hy, Hd:[cx, sy-LEN.neck-LEN.head+1], N:[cx,sy-4]};
   [['R',1],['L',-1]].forEach(([s,g])=>{
     const S=[cx+g*21,sy], H=[cx+g*11,hy];
-    const E=[S[0]+g*Math.cos(rad(p.u))*LEN.ua*(p.us===undefined?1:p.us), S[1]+Math.sin(rad(p.u))*LEN.ua];
-    const W=[E[0]+g*Math.cos(rad(p.f))*LEN.fa*(p.fs===undefined?1:p.fs), E[1]+Math.sin(rad(p.f))*LEN.fa];
+    const u=(g<0&&p.uL!==undefined)?p.uL:p.u, f=(g<0&&p.fL!==undefined)?p.fL:p.f;
+    const E=[S[0]+g*Math.cos(rad(u))*LEN.ua*(p.us===undefined?1:p.us), S[1]+Math.sin(rad(u))*LEN.ua];
+    const W=[E[0]+g*Math.cos(rad(f))*LEN.fa*(p.fs===undefined?1:p.fs), E[1]+Math.sin(rad(f))*LEN.fa];
     const K=[H[0]+g*Math.cos(rad(p.th))*LEN.th, H[1]+Math.sin(rad(p.th))*LEN.th*(p.ths===undefined?1:p.ths)];
     const A=[K[0]+g*Math.cos(rad(p.sh))*LEN.sh, K[1]+Math.sin(rad(p.sh))*LEN.sh*(p.shs===undefined?1:p.shs)];
     Object.assign(J,{['S'+s]:S,['H'+s]:H,['E'+s]:E,['W'+s]:W,['K'+s]:K,['A'+s]:A});
@@ -492,6 +509,7 @@ function sideHL(J,list){
     if(m==='biceps') s+=hlPart(J.S,J.E,.2,.85,-90,4.6);
     if(m==='triceps') s+=hlPart(J.S,J.E,.2,.85,90,4.6);
     if(m==='delts') s+=ci(J.S,6.2,'hlf');
+    if(m==='forearm') s+=hlPart(J.E,J.W,.15,.8,-90,4.2);
   });
   return s;
 }
@@ -539,8 +557,12 @@ function drawFront(ex,p,floor){
   s+=eq[1];
   return s;
 }
+function poseAt(ex,t){
+  if(ex.cycle){ const n=ex.poses.length, x=(((t%1)+1)%1)*n, i=Math.floor(x)%n; return mix(ex.poses[i], ex.poses[(i+1)%n], x-Math.floor(x)); }
+  return mix(ex.poses[0], ex.poses[1]||ex.poses[0], t);
+}
 function figSVG(ex,t){
-  const p = mix(ex.poses[0], ex.poses[1], t);
+  const p = poseAt(ex,t);
   const inner = ex.view==='front' ? drawFront(ex,p,ex.floor) : drawSide(ex,p,ex.floor);
   return `<svg class="fig" viewBox="0 0 300 230" role="img" aria-label="Animazione: ${ex.name}">${inner}</svg>`;
 }
@@ -774,6 +796,359 @@ const EX = {
   alt:'Crunch alla macchina o dead bug a terra.'
 }
 };
+/* ---------- Alternative e riscaldamento ---------- */
+const DBP = (W,a) => { const p1=P(W,a+90,9), p2=P(W,a-90,9); return ln(p1,p2,5,'eq2')+ln(P(p1,a,3.5),P(p1,a+180,3.5),5,'eq2')+ln(P(p2,a,3.5),P(p2,a+180,3.5),5,'eq2'); };
+const DBV = W => ln([W[0],W[1]-9],[W[0],W[1]+9],5,'eq2')+ln([W[0]-4,W[1]-9],[W[0]+4,W[1]-9],5,'eq2')+ln([W[0]-4,W[1]+9],[W[0]+4,W[1]+9],5,'eq2');
+const DBH = W => ln([W[0]-9,W[1]],[W[0]+9,W[1]],5,'eq2')+ln([W[0]-9,W[1]-4],[W[0]-9,W[1]+4],5,'eq2')+ln([W[0]+9,W[1]-4],[W[0]+9,W[1]+4],5,'eq2');
+const PLATE = (W,r) => ci(W,r||7,'eq2f');
+const BENCH = (x1,x2,y,fl) => ln([x1,y],[x2,y],11,'eq')+ln([x1+14,y+5],[x1+14,fl],7,'eq')+ln([x2-14,y+5],[x2-14,fl],7,'eq');
+const MAT = y => ln([20,y],[284,y],5,'eq');
+const STAND = {th:91,sh:90,ft:0,th2:88,sh2:90};
+const SEATF = {th:90,ths:.34,sh:90};
+Object.assign(EX, {
+'db-bench':{
+  name:'Panca piana con manubri', equip:'Manubri e panca', view:'side', floor:212, type:'kg', startKg:8, perSide:true,
+  primary:['Petto'], secondary:['Tricipiti','Spalle anteriori'], hl:['chest','triceps'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi','Scendi piano'], up:1.1, down:2.2,
+  poses:[{hx:170,hy:150,t:180,h:180,u:62,f:-88,th:22,sh:88,ft:0},{hx:170,hy:150,t:180,h:180,u:-86,f:-90,th:22,sh:88,ft:0}],
+  eq:(J)=>[BENCH(86,196,161,212), PLATE(J.W,7.5)],
+  setup:['Siediti sulla panca con i manubri appoggiati sulle cosce.','Sdraiati portando i manubri al petto, piedi ben piantati a terra.'],
+  steps:['Parti con i manubri sopra il petto, braccia quasi tese, palmi verso i piedi.','Scendi piano finché i gomiti arrivano poco sotto la panca, a circa 45° dal busto.','Spingi in alto avvicinando un po’ i manubri, senza farli sbattere.','Scapole strette e appoggiate alla panca per tutta la serie.'],
+  errors:['Gomiti aperti a 90°, all’altezza delle spalle','Scendere troppo veloce','Inarcare molto la schiena o staccare il sedere','Manubri troppo pesanti da portare in posizione'],
+  breath:'Inspira scendendo, espira spingendo.', feel:'Petto in allungamento in basso, contrazione in alto.'
+},
+'pushup-knee':{
+  name:'Piegamenti sulle ginocchia', equip:'Corpo libero · tappetino', view:'side', floor:204, type:'body',
+  primary:['Petto'], secondary:['Tricipiti','Core'], hl:['chest','triceps'],
+  sets:3, reps:'8–12', rest:60, cue:['Spingi','Scendi piano'], up:1, down:2,
+  poses:[{hx:143,hy:189.9,t:-12,h:-8,u:192.8,f:63.1,th:168,sh:188,ft:150},{hx:134.2,hy:171.3,t:-39,h:-35,u:86.3,f:90.2,th:141,sh:188,ft:150}],
+  eq:()=>[MAT(203),''],
+  setup:['Mettiti a quattro zampe sul tappetino, mani poco più larghe delle spalle.','Porta indietro le ginocchia finché il corpo forma una linea dalle ginocchia alla testa.'],
+  steps:['Addome e glutei contratti: il bacino non cede.','Scendi piegando i gomiti, che vanno indietro a circa 45° dal busto.','Arriva col petto a pochi centimetri da terra.','Spingi il pavimento lontano da te e torna su.'],
+  errors:['Bacino che cade verso il basso','Gomiti aperti a T','Testa che arriva a terra prima del petto','Movimento a metà'],
+  breath:'Inspira scendendo, espira spingendo.', feel:'Petto e retro delle braccia, addome attivo.'
+},
+'db-shoulder-press':{
+  name:'Lento avanti con manubri', equip:'Manubri e panca', view:'front', floor:212, type:'kg', startKg:6, perSide:true,
+  primary:['Spalle'], secondary:['Tricipiti'], hl:['delts','ua'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi su','Scendi piano'], up:1.1, down:2.2,
+  poses:[Object.assign({cx:150,sy:96,u:10,f:-86},SEATF),Object.assign({cx:150,sy:96,u:-64,f:-82},SEATF)],
+  eq:(J)=>{ const cx=J.cx; return [rr(cx-30,J.sy-40,60,100,14,'eqf')+ln([cx-30,J.hy+9],[cx+30,J.hy+9],11,'eq')+ln([cx,J.hy+12],[cx,212],7,'eq'), DBH(J.WR)+DBH(J.WL)]; },
+  setup:['Panca con lo schienale quasi verticale: siediti con la schiena ben appoggiata.','Porta i manubri all’altezza delle spalle, palmi in avanti.'],
+  steps:['Gomiti sotto i polsi, avambracci verticali.','Spingi in alto finché le braccia sono quasi tese: i manubri si avvicinano senza toccarsi.','Scendi lento fino all’altezza del mento o poco sotto.','Addome attivo: la schiena resta appoggiata.'],
+  errors:['Inarcare la zona lombare','Gomiti che finiscono davanti al corpo','Scendere troppo poco','Spingere aiutandosi con le gambe'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Spalle che lavorano, collo rilassato.'
+},
+'cable-fly':{
+  name:'Croci ai cavi', equip:'Cavi alti', view:'front', floor:213, type:'kg', startKg:5, perSide:true,
+  primary:['Petto'], secondary:['Spalle anteriori'], hl:['chest'],
+  sets:3, reps:'12–15', rest:60, cue:['Chiudi','Apri piano'], up:1.2, down:2.2, squeeze:true,
+  poses:[{cx:150,sy:72,u:22,us:1,f:28,fs:1,th:86,sh:90},{cx:150,sy:72,u:22,us:-.42,f:28,fs:-.42,th:86,sh:90}],
+  eq:(J)=>{ const cx=J.cx, pr=[cx+112,30], pl=[cx-112,30]; return [ln([cx+124,213],[cx+124,18],8,'eq')+ln([cx-124,213],[cx-124,18],8,'eq')+ci(pr,6,'eq2f')+ci(pl,6,'eq2f')+ln(pr,J.WR,1.6,'cab')+ln(pl,J.WL,1.6,'cab'), ci(J.WR,4.5,'eq2f')+ci(J.WL,4.5,'eq2f')]; },
+  setup:['Carrucole in alto, una maniglia per mano.','Fai un passo avanti al centro, piedi sfalsati, busto appena inclinato.'],
+  steps:['Braccia aperte, gomiti leggermente piegati e fissi.','Porta le mani davanti a te e verso il basso, come per abbracciare.','Stringi il petto un secondo con le mani vicine.','Torna indietro piano finché senti allungare il petto.'],
+  errors:['Piegare e stendere i gomiti: diventa una spinta','Aprire troppo dietro la linea delle spalle','Usare il peso del corpo','Carico troppo alto'],
+  breath:'Espira chiudendo, inspira aprendo.', feel:'Il petto che si stringe verso il centro.'
+},
+'cable-lateral':{
+  name:'Alzata laterale al cavo', equip:'Cavo basso, maniglia singola', view:'front', floor:213, type:'kg', startKg:2.5, perSide:true,
+  primary:['Spalle laterali'], secondary:[], hl:['delts'],
+  sets:3, reps:'12–15', rest:60, cue:['Sali','Scendi lento'], up:1.2, down:2.4,
+  poses:[{cx:156,sy:72,u:100,f:98,uL:80,fL:130,th:87,sh:90},{cx:156,sy:72,u:-2,f:4,uL:80,fL:130,th:87,sh:90}],
+  eq:(J)=>{ const pl=[66,200]; return [ln([54,213],[54,40],8,'eq')+ci(pl,6,'eq2f'), ln(pl,J.WR,1.6,'cab')+ci(J.WR,4.5,'eq2f')]; },
+  setup:['Carrucola in basso con la maniglia singola.','Mettiti di fianco alla macchina e prendi la maniglia con la mano più lontana.'],
+  steps:['Il cavo passa davanti al corpo; l’altra mano si appoggia alla macchina.','Solleva il braccio di lato, gomito appena piegato, fino all’altezza della spalla.','Fermati un attimo e scendi in tre secondi.','Finite le ripetizioni, cambia lato.'],
+  errors:['Inclinarsi di lato per aiutarsi','Salire oltre la spalla','Spalla che sale verso l’orecchio','Scendere veloce'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Lato della spalla che brucia, tensione costante.'
+},
+'overhead-ext':{
+  name:'French press sopra la testa', equip:'Un manubrio e panca', view:'side', floor:207, type:'kg', startKg:8,
+  primary:['Tricipiti'], secondary:[], hl:['triceps'],
+  sets:3, reps:'10–12', rest:60, cue:['Stendi','Scendi piano'], up:1, down:2.2,
+  poses:[{hx:112,hy:150,t:-92,h:-86,u:-102,f:126,th:2,sh:88,ft:0},{hx:112,hy:150,t:-92,h:-86,u:-102,f:-96,th:2,sh:88,ft:0}],
+  eq:(J,p)=>[ln(P(lp(J.H,J.S,-.08),p.t-90,15),P(lp(J.H,J.S,.85),p.t-90,15),12,'eq')+BENCH(80,150,163,207), DBP(J.W,p.f)],
+  setup:['Siediti su una panca con lo schienale verticale, piedi a terra.','Prendi un manubrio con due mani, sotto il disco superiore.'],
+  steps:['Porta il manubrio sopra la testa a braccia tese.','Piega i gomiti e scendi dietro la testa: i gomiti restano puntati in alto e vicini.','Scendi finché senti allungare il retro del braccio.','Risali stendendo le braccia, senza bloccare di scatto.'],
+  errors:['Gomiti che si aprono verso l’esterno','Inarcare la schiena','Scendere di colpo','Manubrio troppo pesante da controllare'],
+  breath:'Inspira scendendo, espira stendendo.', feel:'Allungamento e lavoro sul retro del braccio.'
+},
+'bench-dip':{
+  name:'Dip su panca', equip:'Panca · corpo libero', view:'side', floor:212, type:'body',
+  primary:['Tricipiti'], secondary:['Petto','Spalle anteriori'], hl:['triceps'],
+  sets:3, reps:'8–12', rest:60, cue:['Spingi','Scendi piano'], up:1, down:2,
+  poses:[{hx:112,hy:174.2,t:-90,h:-88,u:162.7,f:50.2,th:-5,sh:58.1,ft:0},{hx:112,hy:146.2,t:-90,h:-88,u:102.3,f:100.3,th:41.3,sh:43,ft:0}],
+  eq:()=>[BENCH(30,106,156,212),''],
+  setup:['Siediti sul bordo di una panca, mani accanto ai fianchi con le dita in avanti.','Porta il bacino fuori dalla panca, piedi a terra e ginocchia piegate.'],
+  steps:['Braccia tese, spalle basse e lontane dalle orecchie.','Scendi piegando i gomiti, che vanno indietro e non di lato.','Fermati quando i gomiti sono a circa 90°.','Spingi sulle mani e risali.'],
+  errors:['Scendere oltre i 90°','Spalle che salgono verso le orecchie','Bacino lontano dalla panca','Gomiti che si aprono'],
+  breath:'Inspira scendendo, espira spingendo.', feel:'Retro delle braccia, nessun dolore davanti alla spalla.'
+},
+'plank-knee':{
+  name:'Plank sulle ginocchia', equip:'Corpo libero · tappetino', view:'side', floor:203, type:'time', hold:true,
+  primary:['Addominali'], secondary:['Spalle'], hl:['abs'],
+  sets:3, reps:'20–30″', rest:60, cue:['Tieni','Tieni'], up:1, down:1,
+  poses:[{hx:136.7,hy:182.9,t:-18.7,h:-14.7,u:90,f:0,th:161.3,sh:182,ft:200},{hx:136.7,hy:182.4,t:-19,h:-14.7,u:90,f:0,th:161.5,sh:182,ft:200}],
+  eq:()=>[MAT(202),''],
+  setup:['Stendi il tappetino in un angolo tranquillo.'],
+  steps:['Avambracci a terra, gomiti sotto le spalle.','Ginocchia a terra e corpo dritto dalle ginocchia alla testa.','Stringi glutei e addome.','Respira normalmente e guarda il pavimento.'],
+  errors:['Sedere in alto','Bacino che cede','Trattenere il respiro','Spalle che sprofondano tra le scapole'],
+  breath:'Respiri brevi e regolari.', feel:'Addome teso, schiena comoda.'
+},
+'dead-bug':{
+  name:'Dead bug', equip:'Corpo libero · tappetino', view:'side', floor:204, type:'body',
+  primary:['Addominali'], secondary:['Core'], hl:['abs'],
+  sets:3, reps:'8–10', rest:60, cue:['Allunga','Torna al centro'], up:1.6, down:1.4,
+  poses:[{hx:160,hy:190,t:180,h:180,u:-90,f:-90,u2:-90,f2:-90,th:-90,sh:0,ft:-80,th2:-90,sh2:0,ft2:-80},{hx:160,hy:190,t:180,h:180,u:-176,f:-176,u2:-90,f2:-90,th:-90,sh:0,ft:-80,th2:-6,sh2:-6,ft2:-70}],
+  eq:()=>[MAT(202),''],
+  setup:['Sdraiati sulla schiena sul tappetino.'],
+  steps:['Braccia tese verso il soffitto, anche e ginocchia piegate a 90°.','Schiaccia la zona lombare contro il tappetino.','Allunga piano un braccio dietro la testa e la gamba opposta in avanti, senza toccare terra.','Torna al centro e cambia lato: ogni lato vale una ripetizione.'],
+  errors:['La schiena bassa si stacca da terra','Andare veloci','Trattenere il respiro','Allungare braccio e gamba dello stesso lato'],
+  breath:'Espira mentre allunghi, inspira tornando.', feel:'Addome che lavora per tenere ferma la schiena.'
+},
+'assisted-pullup':{
+  name:'Trazioni assistite', equip:'Macchina con contrappeso', view:'front', floor:214, type:'kg', startKg:40, assist:true,
+  primary:['Dorsali'], secondary:['Bicipiti'], hl:['lats','ua'],
+  sets:3, reps:'8–10', rest:90, cue:['Tira su','Scendi piano'], up:1.2, down:2.2,
+  poses:[{cx:150,sy:104,u:-63,f:-78,th:90,sh:90,shs:.22},{cx:150,sy:55,u:40,f:-87,th:90,sh:90,shs:.22}],
+  eq:(J)=>{ const cx=J.cx, ky=J.KR[1]+7; return [ln([cx-90,214],[cx-90,26],7,'eq')+ln([cx+90,214],[cx+90,26],7,'eq')+ln([cx-90,26],[cx+90,26],7,'eq')+ln([cx-54,46],[cx+54,46],6,'eq2')+ln([cx-54,46],[cx-54,26],5,'eq')+ln([cx+54,46],[cx+54,26],5,'eq')+ln([cx,ky],[cx,214],7,'eq'), ln([cx-34,ky],[cx+34,ky],10,'eq2')]; },
+  setup:['Scegli il contrappeso: più è alto, più la macchina ti aiuta. Per iniziare, circa metà del tuo peso.','Sali sui gradini, appoggia le ginocchia sulla pedana e afferra le maniglie larghe.'],
+  steps:['Parti appeso a braccia tese, spalle basse.','Tira portando i gomiti verso i fianchi, finché il mento supera le mani.','Scendi piano fino a braccia distese.','Busto fermo, niente dondolii.'],
+  errors:['Tirare solo con le braccia, spalle alle orecchie','Fare mezze ripetizioni','Scendere di colpo','Dondolare con le gambe'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Lati della schiena, sotto le ascelle.'
+},
+'cable-pullover':{
+  name:'Pullover al cavo', equip:'Cavo alto con barra o corda', view:'side', floor:218, type:'kg', startKg:15,
+  primary:['Dorsali'], secondary:['Tricipiti'], hl:['back'],
+  sets:3, reps:'12–15', rest:60, cue:['Porta giù','Risali piano'], up:1.2, down:2.2, squeeze:true,
+  poses:[Object.assign({hx:128,hy:126,t:-72,h:-78,u:-38,f:-36},{th:94,sh:88,ft:0,th2:90,sh2:90}),Object.assign({hx:128,hy:126,t:-72,h:-78,u:84,f:84},{th:94,sh:88,ft:0,th2:90,sh2:90})],
+  eq:(J)=>{ const pul=[248,24]; return [ln([262,218],[262,12],8,'eq')+ci(pul,6,'eq2f')+ln(pul,J.W,1.6,'cab'), ci(J.W,4.6,'eq2f')]; },
+  setup:['Carrucola in alto con barra dritta o corda.','Fai un passo indietro, busto inclinato in avanti di circa 30°, ginocchia morbide.'],
+  steps:['Braccia tese davanti, gomiti appena piegati e fissi.','Porta la barra verso le cosce disegnando un arco.','Stringi un secondo in basso.','Risali piano fino a sentire allungare i fianchi della schiena.'],
+  errors:['Piegare i gomiti: diventa un push-down','Muovere il busto su e giù','Spalle che salgono','Andare veloce'],
+  breath:'Espira portando giù, inspira risalendo.', feel:'Lati della schiena che lavorano, braccia “ganci”.'
+},
+'db-row':{
+  name:'Rematore con manubrio', equip:'Manubrio e panca', view:'side', floor:217, type:'kg', startKg:10, perSide:true,
+  primary:['Dorsali','Centro schiena'], secondary:['Bicipiti'], hl:['back','biceps'],
+  sets:3, reps:'10–12', rest:60, cue:['Tira','Scendi piano'], up:1.1, down:2.2, squeeze:true,
+  poses:[{hx:110,hy:126,t:-16.6,h:-10,u:80,f:88,u2:92,f2:90,th:100,sh:86,ft:0,th2:90,sh2:180,ft2:160},{hx:110,hy:126,t:-16.6,h:-10,u:-160,f:95,u2:92,f2:90,th:100,sh:86,ft:0,th2:90,sh2:180,ft2:160}],
+  eq:(J,p)=>[BENCH(46,180,180,217), DBP(J.W,p.f)],
+  setup:['Appoggia sulla panca il ginocchio e la mano dello stesso lato.','L’altro piede a terra un po’ largo, schiena dritta e parallela al pavimento.'],
+  steps:['Prendi il manubrio con il braccio libero, disteso verso il basso.','Tira portando il gomito verso il fianco, vicino al corpo.','Stringi la scapola un secondo in alto.','Scendi piano fino a braccio disteso. Finite le ripetizioni, cambia lato.'],
+  errors:['Ruotare il busto per tirare su il peso','Curvare la schiena','Tirare verso il petto invece che verso il fianco','Andare a strappi'],
+  breath:'Espira tirando, inspira scendendo.', feel:'Schiena accanto alla scapola, non solo il braccio.'
+},
+'chest-row':{
+  name:'Rematore alla macchina', equip:'Macchina con appoggio al petto', view:'side', floor:203, type:'kg', startKg:25,
+  primary:['Dorsali','Centro schiena'], secondary:['Bicipiti'], hl:['back','biceps'],
+  sets:3, reps:'10–12', rest:90, cue:['Tira','Torna piano'], up:1.1, down:2.2, squeeze:true,
+  poses:[{hx:100,hy:152,t:-78,h:-84,u:-4,f:-4,th:4,sh:86,ft:0},{hx:100,hy:152,t:-78,h:-84,u:168,f:6,th:4,sh:86,ft:0}],
+  eq:(J,p)=>{ const c=P(lp(J.H,J.S,.62),p.t+90,15), piv=[226,40]; return [ln([J.H[0]-20,J.H[1]+13],[J.H[0]+26,J.H[1]+13],11,'eq')+ln([J.H[0]+2,J.H[1]+16],[J.H[0]+2,203],7,'eq')+ln(P(c,p.t,15),P(c,p.t+180,15),13,'eq')+ln(c,[c[0]+12,203],7,'eq')+ln([240,203],[240,30],7,'eq')+ln(piv,J.W,5,'eq2')+ci(piv,5,'eq2f'), ln([J.W[0],J.W[1]-8],[J.W[0],J.W[1]+8],6,'eq2')]; },
+  setup:['Regola il sedile: le maniglie arrivano all’altezza del petto.','Appoggia il petto al cuscino, piedi a terra o sulle pedane.'],
+  steps:['Afferra le maniglie a braccia tese, spalle basse.','Tira portando i gomiti indietro, vicini al corpo.','Stringi le scapole un secondo.','Torna avanti piano lasciando allungare le braccia.'],
+  errors:['Staccare il petto dal cuscino per tirare','Spalle che salgono','Fermarsi a metà','Lasciar sbattere i pesi'],
+  breath:'Espira tirando, inspira tornando.', feel:'Scapole che si avvicinano, centro schiena.'
+},
+'face-pull':{
+  name:'Face pull', equip:'Cavo con corda', view:'front', floor:213, type:'kg', startKg:10,
+  primary:['Spalle posteriori'], secondary:['Centro schiena'], hl:['delts','upback'],
+  sets:3, reps:'12–15', rest:60, cue:['Tira al viso','Torna piano'], up:1.1, down:2.2, squeeze:true,
+  poses:[{cx:150,sy:72,u:-4,us:-.25,f:-4,fs:-.25,th:87,sh:90},{cx:150,sy:72,u:-4,us:1,f:-92,fs:1,th:87,sh:90}],
+  eq:(J)=>{ const k=[J.cx,J.sy-2]; return ['', ln(J.WR,k,2.4,'eq2')+ln(J.WL,k,2.4,'eq2')+ci(k,3.5,'eq2f')]; },
+  setup:['Carrucola all’altezza del viso, con la corda.','Prendi la corda con i pollici verso di te e fai due passi indietro.'],
+  steps:['Braccia tese davanti, petto alto.','Tira la corda verso il viso aprendo le mani ai lati della testa.','Gomiti alti, all’altezza delle spalle: alla fine sembri fare la posa del bicipite.','Torna avanti piano.'],
+  errors:['Gomiti bassi: diventa un rematore','Buttarsi indietro con la schiena','Carico troppo alto','Spalle che salgono alle orecchie'],
+  breath:'Espira tirando, inspira tornando.', feel:'Dietro le spalle e tra le scapole.'
+},
+'band-pullapart':{
+  name:'Aperture con elastico', equip:'Elastico leggero (o a vuoto)', view:'front', floor:213, type:'body',
+  primary:['Spalle posteriori'], secondary:['Centro schiena'], hl:['delts','upback'],
+  sets:3, reps:'15–20', rest:45, cue:['Apri','Torna piano'], up:1, down:1.8, squeeze:true,
+  poses:[{cx:150,sy:72,u:-2,us:-.34,f:-2,fs:-.34,th:87,sh:90},{cx:150,sy:72,u:-2,us:1,f:-2,fs:1,th:87,sh:90}],
+  eq:(J)=>['', ln(J.WL,J.WR,3,'hl')],
+  setup:['Prendi un elastico leggero, di solito è vicino ai tappetini. Va bene anche senza.'],
+  steps:['Braccia tese davanti all’altezza delle spalle, mani alla larghezza delle spalle.','Apri le braccia ai lati tirando l’elastico fino al petto.','Stringi le scapole un secondo.','Torna piano senza far scattare l’elastico.'],
+  errors:['Piegare i gomiti','Spalle che salgono','Inarcare la schiena','Elastico troppo duro'],
+  breath:'Espira aprendo, inspira tornando.', feel:'Calore dietro le spalle e tra le scapole.'
+},
+'hammer-curl':{
+  name:'Curl a martello', equip:'Manubri', view:'side', floor:220, type:'kg', startKg:6, perSide:true,
+  primary:['Bicipiti'], secondary:['Avambracci'], hl:['biceps','forearm'],
+  sets:3, reps:'10–12', rest:60, cue:['Piega','Scendi lento'], up:1, down:2.2, squeeze:true,
+  poses:[Object.assign({hx:146,hy:126,t:-90,h:-90,u:93,f:86,f2:86},STAND),Object.assign({hx:146,hy:126,t:-90,h:-90,u:93,f:-58,f2:-58},STAND)],
+  eq:(J)=>['', PLATE(J.W,6.5)],
+  setup:['In piedi, manubri ai lati con i palmi rivolti verso le gambe.'],
+  steps:['Gomiti fermi ai fianchi, spalle basse.','Piega i gomiti tenendo i palmi uno verso l’altro, come impugnando un martello.','Stringi un secondo in alto.','Scendi piano fino a braccia distese.'],
+  errors:['Dondolare il busto','Gomiti che avanzano','Fare solo metà movimento','Polsi piegati'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Bicipite e parte esterna dell’avambraccio.'
+},
+'cable-curl':{
+  name:'Curl al cavo', equip:'Cavo basso con barra', view:'side', floor:220, type:'kg', startKg:15,
+  primary:['Bicipiti'], secondary:['Avambracci'], hl:['biceps'],
+  sets:3, reps:'10–12', rest:60, cue:['Piega','Scendi lento'], up:1, down:2.2, squeeze:true,
+  poses:[Object.assign({hx:140,hy:126,t:-90,h:-90,u:93,f:86,f2:86},STAND),Object.assign({hx:140,hy:126,t:-90,h:-90,u:93,f:-58,f2:-58},STAND)],
+  eq:(J)=>{ const pul=[242,206]; return [ln([256,220],[256,120],8,'eq')+ci(pul,6,'eq2f')+ln(pul,J.W,1.6,'cab'), ci(J.W,4.6,'eq2f')]; },
+  setup:['Carrucola in basso con barra dritta o EZ.','In piedi davanti alla macchina, piedi larghi come le anche.'],
+  steps:['Gomiti fermi ai fianchi, palmi in alto.','Piega i gomiti portando la barra verso le spalle.','Stringi un secondo in alto.','Scendi piano: il cavo tiene il muscolo in tensione anche in basso.'],
+  errors:['Gomiti che avanzano','Buttarsi indietro col busto','Polsi piegati','Scendere di colpo'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Bicipite in tensione per tutto il movimento.'
+},
+'superman':{
+  name:'Superman', equip:'Corpo libero · tappetino', view:'side', floor:204, type:'body',
+  primary:['Lombari','Glutei'], secondary:['Spalle posteriori'], hl:['lowback','glutes'],
+  sets:3, reps:'10–12', rest:60, cue:['Solleva','Scendi piano'], up:1.2, down:1.8, squeeze:true,
+  poses:[{hx:112,hy:194,t:0,h:2,u:0,f:0,th:180,sh:180,ft:120},{hx:112,hy:194,t:-12,h:-16,u:-16,f:-18,th:-168,sh:-166,ft:150}],
+  eq:()=>[MAT(203),''],
+  setup:['Sdraiati a pancia in giù sul tappetino, braccia tese in avanti.'],
+  steps:['Guarda il pavimento: il collo resta in linea con la schiena.','Solleva insieme braccia, petto e gambe di pochi centimetri.','Tieni due secondi stringendo glutei e schiena.','Scendi piano e riparti.'],
+  errors:['Alzare la testa per guardare avanti','Salire di slancio','Inarcarsi troppo','Trattenere il respiro'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Glutei e zona lombare che lavorano senza fitte.'
+},
+'goblet-squat':{
+  name:'Goblet squat', equip:'Un manubrio', view:'side', floor:211, type:'kg', startKg:8, anchor:'A',
+  primary:['Quadricipiti','Glutei'], secondary:['Core'], hl:['quads','glutes'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi su','Scendi piano'], up:1.2, down:2.2,
+  poses:[{hx:140,hy:120,t:-86,h:-88,u:64,f:-112,th:91,sh:89,ft:0},{hx:140,hy:120,t:-58,h:-70,u:92,f:-84,th:10,sh:112,ft:0}],
+  eq:(J)=>['', DBV(J.W)],
+  setup:['Tieni un manubrio in verticale davanti al petto, mani sotto il disco superiore.','Piedi poco più larghi delle spalle, punte leggermente aperte.'],
+  steps:['Petto alto, gomiti verso il basso.','Scendi spingendo il sedere indietro e in basso, ginocchia in linea con le punte.','Arriva almeno con le cosce parallele al pavimento, talloni sempre a terra.','Spingi con tutto il piede e torna su.'],
+  errors:['Talloni che si alzano','Ginocchia che cadono verso l’interno','Schiena che si curva in basso','Scendere troppo poco'],
+  breath:'Inspira scendendo, espira salendo.', feel:'Cosce e glutei, schiena sempre dritta.'
+},
+'lunge-static':{
+  name:'Affondo statico', equip:'Manubri o corpo libero', view:'side', floor:214, type:'kg', startKg:4, perSide:true,
+  primary:['Quadricipiti','Glutei'], secondary:['Femorali'], hl:['quads','glutes'],
+  sets:3, reps:'8–10', rest:60, cue:['Spingi su','Scendi piano'], up:1.1, down:2,
+  poses:[{hx:140,hy:122,t:-90,h:-90,u:94,f:88,th:58.4,sh:59.9,ft:0,th2:121.3,sh2:119.7,ft2:148.4},{hx:140,hy:150,t:-90,h:-90,u:94,f:88,th:19.8,sh:78.2,ft:0,th2:166.6,sh2:95.7,ft2:148.4}],
+  eq:(J,p)=>['', DBP(J.W,p.f)],
+  setup:['Un manubrio leggero per mano, o niente all’inizio.','Fai un passo lungo in avanti: piede davanti tutto a terra, quello dietro sulla punta.'],
+  steps:['Busto dritto, peso sulla gamba davanti.','Scendi in verticale finché il ginocchio dietro sfiora il pavimento.','Il ginocchio davanti resta sopra la caviglia, in linea con la punta.','Spingi con il tallone davanti e risali. Finite le ripetizioni, cambia gamba.'],
+  errors:['Passo troppo corto: il ginocchio davanti va oltre la punta','Busto che si piega in avanti','Ginocchio davanti che cade verso l’interno','Sbattere il ginocchio dietro a terra'],
+  breath:'Inspira scendendo, espira salendo.', feel:'Coscia e gluteo della gamba davanti.'
+},
+'step-up':{
+  name:'Step-up sul box', equip:'Box o panca bassa', view:'side', floor:214, type:'body',
+  primary:['Quadricipiti','Glutei'], secondary:['Polpacci'], hl:['quads','glutes'],
+  sets:3, reps:'8–10', rest:60, cue:['Sali','Scendi piano'], up:1.2, down:1.8,
+  poses:[{hx:140,hy:140,t:-86,h:-90,u:96,f:86,th:-1.6,sh:106.6,ft:0,th2:80.3,sh2:147.4,ft2:0},{hx:170,hy:93.5,t:-90,h:-90,u:94,f:88,th:82.8,sh:94.8,ft:0,th2:75,sh2:120,ft2:20}],
+  eq:()=>[rr(158,186,74,28,6,'eqf'),''],
+  setup:['Usa un box o una panca stabile, alta come il tuo ginocchio o meno.'],
+  steps:['Appoggia tutto il piede sul box.','Spingi con il tallone di quel piede e sali fino a stare dritto.','La gamba dietro aiuta il meno possibile.','Scendi piano con la stessa gamba. Finite le ripetizioni, cambia gamba.'],
+  errors:['Spingere con il piede rimasto a terra','Ginocchio che cade verso l’interno','Box troppo alto','Scendere di colpo'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Coscia e gluteo della gamba sul box.'
+},
+'lying-curl':{
+  name:'Leg curl sdraiato', equip:'Macchina', view:'side', floor:210, type:'kg', startKg:15,
+  primary:['Femorali'], secondary:['Polpacci'], hl:['quads'],
+  sets:3, reps:'12–15', rest:60, cue:['Piega','Torna piano'], up:1, down:2.2, squeeze:true,
+  poses:[{hx:156,hy:140,t:180,h:194,u:100,f:66,th:0,sh:0,ft:90},{hx:156,hy:140,t:180,h:194,u:100,f:66,th:0,sh:-104,ft:-14}],
+  eq:(J,p)=>{ const pad=P(lp(J.K,J.A,.86),p.sh-90,9.5), piv=P(J.K,90,10); return [ln([60,150],[214,150],12,'eq')+ln([80,156],[80,210],7,'eq')+ln([196,156],[196,210],7,'eq')+ln(piv,pad,5,'eq2')+ci(piv,4.5,'eq2f'), ci(pad,7.5,'eq2f')]; },
+  setup:['Sdraiati a pancia in giù, ginocchia appena fuori dal bordo della panca.','Cuscinetto appena sopra i talloni, ginocchio allineato al perno.'],
+  steps:['Tieni le maniglie e il bacino premuto sulla panca.','Piega le ginocchia portando i talloni verso i glutei.','Stringi un secondo in alto.','Torna giù piano senza far toccare i pesi.'],
+  errors:['Bacino che si alza dalla panca','Slancio','Ritorno veloce','Cuscinetto sui polpacci invece che sopra i talloni'],
+  breath:'Espira piegando, inspira tornando.', feel:'Retro della coscia.'
+},
+'db-rdl':{
+  name:'Stacco rumeno con manubri', equip:'Manubri', view:'side', floor:211, type:'kg', startKg:8, perSide:true, anchor:'A',
+  primary:['Femorali','Glutei'], secondary:['Lombari'], hl:['hams','glutes'],
+  sets:3, reps:'10–12', rest:90, cue:['Risali','Scendi piano'], up:1.2, down:2.2,
+  poses:[{hx:140,hy:120,t:-88,h:-88,u:90,f:90,th:92,sh:90,ft:0},{hx:140,hy:120,t:-14,h:-24,u:90,f:90,th:102,sh:82,ft:0}],
+  eq:(J,p)=>['', DBP(J.W,p.f)],
+  setup:['Un manubrio per mano davanti alle cosce, piedi larghi come le anche.'],
+  steps:['Ginocchia leggermente piegate, e restano così per tutta la serie.','Spingi il sedere indietro e scendi con la schiena dritta: i manubri scivolano lungo le gambe.','Fermati quando senti tirare dietro le cosce, di solito poco sotto le ginocchia.','Risali spingendo il bacino in avanti e stringendo i glutei.'],
+  errors:['Curvare la schiena','Piegare troppo le ginocchia: diventa uno squat','Manubri lontani dalle gambe','Inarcarsi indietro in alto'],
+  breath:'Inspira scendendo, espira risalendo.', feel:'Allungamento dietro le cosce, glutei in risalita.'
+},
+'hip-thrust':{
+  name:'Hip thrust su panca', equip:'Panca e manubrio', view:'side', floor:210, type:'kg', startKg:10,
+  primary:['Glutei'], secondary:['Femorali'], hl:['glutes','hams'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi su','Scendi piano'], up:1, down:2, squeeze:true,
+  poses:[{hx:116.3,hy:195.4,t:242,h:242,u:74,f:48,th:-37.5,sh:50.3,ft:0},{hx:145.9,hy:149.9,t:184,h:159,u:16,f:-10,th:13.7,sh:104.6,ft:0}],
+  eq:(J)=>[rr(26,150,66,60,6,'eqf'), PLATE(P(J.H,-90,11),8)],
+  setup:['Siediti a terra con la parte alta della schiena contro il bordo di una panca.','Appoggia un manubrio o un disco sul bacino, con un tappetino sotto se serve. Piedi a terra.'],
+  steps:['Spingi con i talloni e solleva il bacino.','In alto le tibie sono verticali e il busto parallelo al pavimento.','Stringi i glutei due secondi, mento leggermente verso il petto.','Scendi controllando e riparti.'],
+  errors:['Inarcare la zona lombare in alto','Piedi troppo lontani o troppo vicini','Spingere con le punte','Scendere di colpo'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Glutei che bruciano in alto.'
+},
+'calf-legpress':{
+  name:'Calf alla leg press', equip:'Leg press', view:'side', floor:214, type:'kg', startKg:40,
+  primary:['Polpacci'], secondary:[], hl:['calves'],
+  sets:3, reps:'12–15', rest:60, cue:['Spingi','Torna piano'], up:1, down:2, squeeze:true,
+  poses:[{hx:112,hy:156,t:-132,h:-112,u:100,f:30,th:-40,sh:-37,ft:-128},{hx:112,hy:156,t:-132,h:-112,u:100,f:30,th:-40,sh:-37,ft:-72}],
+  eq:(J,p)=>{ const c=P(J.T,-45,5); return [ln([160,131],[262,29],7,'eq')+ln([172,139],[274,37],7,'eq')+ln([170,141],[170,214],6,'eq')+ln(P(lp(J.H,J.S,-.1),p.t-90,14),P(lp(J.H,J.S,1),p.t-90,14),12,'eq')+ln([J.H[0]-16,J.H[1]+13],[J.H[0]+20,J.H[1]+5],11,'eq')+ln([J.H[0]-2,J.H[1]+16],[J.H[0]-2,214],7,'eq')+ln([40,214],[200,214],6,'eq'),
+      ln(P(c,45,16),P(c,-135,22),8,'eq2') ]; },
+  setup:['Siediti alla leg press, poi sposta i piedi in basso: solo gli avampiedi sulla pedana.','Gambe distese ma non bloccate; tieni le sicure inserite.'],
+  steps:['Lascia scendere i talloni verso di te, allungando i polpacci.','Spingi con le punte, come per alzarti sulle punte dei piedi.','Tieni un secondo.','Torna piano.'],
+  errors:['Piegare le ginocchia','Movimento corto','Rimbalzare','Togliere le sicure'],
+  breath:'Espira spingendo, inspira tornando.', feel:'Polpacci che bruciano nelle ultime ripetizioni.'
+},
+/* solo riscaldamento */
+'arm-circles':{
+  name:'Circonduzioni delle braccia', equip:'Corpo libero', view:'front', floor:213, type:'warm', cycle:true, period:2.6,
+  primary:['Spalle'], secondary:[], hl:['delts'], sets:1, reps:'10 + 10', rest:0, cue:['Cerchi ampi','respira'], up:1, down:1,
+  poses:[{cx:150,sy:72,u:88,us:1,f:88,fs:1,th:87,sh:90},{cx:150,sy:72,u:2,us:.12,f:2,fs:.12,th:87,sh:90},{cx:150,sy:72,u:-88,us:1,f:-88,fs:1,th:87,sh:90},{cx:150,sy:72,u:2,us:-.05,f:2,fs:-.05,th:87,sh:90}],
+  setup:['In piedi, piedi larghi come le anche, braccia distese lungo i fianchi.'],
+  steps:['Disegna cerchi ampi con le braccia tese, passando davanti, sopra la testa e dietro.','Fai 10 cerchi in avanti, poi 10 all’indietro.','Movimento fluido, senza scatti.'],
+  errors:['Piegare i gomiti','Alzare le spalle verso le orecchie','Andare troppo veloce'],
+  breath:'Respira con calma.', feel:'Spalle calde e libere.'
+},
+'bw-squat':{
+  name:'Squat a corpo libero', equip:'Corpo libero', view:'side', floor:211, type:'warm', anchor:'A',
+  primary:['Gambe'], secondary:[], hl:['quads','glutes'], sets:1, reps:'10', rest:0, cue:['Sali','Scendi piano'], up:1.1, down:1.8,
+  poses:[{hx:140,hy:120,t:-86,h:-88,u:2,f:0,th:91,sh:89,ft:0},{hx:140,hy:120,t:-58,h:-70,u:-4,f:-2,th:10,sh:112,ft:0}],
+  setup:['Piedi poco più larghi delle spalle, punte appena aperte.'],
+  steps:['Allunga le braccia in avanti per bilanciarti.','Scendi spingendo il sedere indietro, talloni a terra.','Arriva dove ti senti comodo, poi risali.','Ogni ripetizione un po’ più profonda della precedente.'],
+  errors:['Talloni che si alzano','Ginocchia che cadono verso l’interno','Andare di fretta'],
+  breath:'Inspira scendendo, espira salendo.', feel:'Anche e ginocchia che si scaldano.'
+},
+'leg-swing':{
+  name:'Slanci delle gambe', equip:'Appoggio al muro o a una macchina', view:'side', floor:214, type:'warm', anchor:'A2',
+  primary:['Anche'], secondary:[], hl:['hams'], sets:1, reps:'10 + 10', rest:0, cue:['Avanti','Indietro'], up:.9, down:.9,
+  poses:[{hx:140,hy:118,t:-90,h:-90,u:22,f:-10,th:124,sh:116,ft:30,th2:90,sh2:90,ft2:0},{hx:140,hy:118,t:-92,h:-90,u:22,f:-10,th:42,sh:50,ft:-30,th2:90,sh2:90,ft2:0}],
+  eq:()=>[ln([206,214],[206,40],8,'eq'),''],
+  setup:['Mettiti di fianco a un muro o a una macchina e appoggia una mano.'],
+  steps:['Stai dritto sulla gamba vicina al muro.','Slancia l’altra gamba avanti e indietro, rilassata.','Aumenta l’ampiezza un poco alla volta.','10 slanci, poi cambia gamba.'],
+  errors:['Inarcare la schiena quando la gamba va indietro','Slanci troppo forti all’inizio','Piegare la gamba di appoggio'],
+  breath:'Respira con calma.', feel:'Anche più libere, dietro coscia che si allunga.'
+},
+'hip-hinge':{
+  name:'Piegamenti in avanti', equip:'Corpo libero', view:'side', floor:211, type:'warm', anchor:'A',
+  primary:['Femorali','Lombari'], secondary:[], hl:['hams'], sets:1, reps:'10', rest:0, cue:['Risali','Scendi piano'], up:1.1, down:1.8,
+  poses:[{hx:140,hy:120,t:-88,h:-88,u:58,f:-122,th:92,sh:90,ft:0},{hx:140,hy:120,t:-18,h:-26,u:128,f:-52,th:102,sh:82,ft:0}],
+  setup:['In piedi, piedi larghi come le anche, mani incrociate sul petto.'],
+  steps:['Ginocchia leggermente piegate.','Spingi il sedere indietro e porta il busto in avanti con la schiena dritta.','Scendi finché senti tirare dietro le cosce.','Risali stringendo i glutei.'],
+  errors:['Curvare la schiena','Piegare troppo le ginocchia','Andare veloce'],
+  breath:'Inspira scendendo, espira risalendo.', feel:'Dietro coscia che si allunga, schiena dritta.'
+}
+});
+const ALTS = {
+  'chest-press':['db-bench','pushup-knee'], 'shoulder-press':['db-shoulder-press','lateral-raise'], 'pec-deck':['cable-fly','db-bench'],
+  'lateral-raise':['cable-lateral','db-shoulder-press'], 'pushdown':['overhead-ext','bench-dip'], 'plank':['plank-knee','dead-bug'],
+  'lat-machine':['assisted-pullup','cable-pullover'], 'seated-row':['chest-row','db-row'], 'reverse-fly':['face-pull','band-pullapart'],
+  'db-curl':['hammer-curl','cable-curl'], 'back-ext':['superman','glute-bridge'],
+  'leg-press':['goblet-squat','lunge-static'], 'leg-ext':['step-up','lunge-static'], 'leg-curl':['lying-curl','db-rdl'],
+  'glute-bridge':['hip-thrust','db-rdl'], 'calf':['calf-legpress'], 'crunch':['dead-bug','plank']
+};
+const WHY = {
+  'db-bench':'Stesso movimento della chest press, con più libertà per le spalle.','pushup-knee':'Si fa ovunque, basta un tappetino.',
+  'db-shoulder-press':'Come la shoulder press, con i manubri.','lateral-raise':'Lavora la parte laterale della spalla.',
+  'cable-fly':'Stessa chiusura del petto, con i cavi.','cable-lateral':'Tensione costante grazie al cavo, un braccio alla volta.',
+  'overhead-ext':'Allunga di più il tricipite, basta un manubrio.','bench-dip':'Solo una panca e il tuo peso.',
+  'plank-knee':'Versione più facile del plank.','dead-bug':'Addome senza stress per il collo.',
+  'assisted-pullup':'Il movimento delle trazioni, con l’aiuto della macchina.','cable-pullover':'Dorsali a braccia tese, ottimo se la lat è occupata.',
+  'chest-row':'Il petto appoggiato protegge la schiena.','db-row':'Un braccio alla volta, basta una panca.',
+  'face-pull':'Spalle posteriori e postura, al cavo.','band-pullapart':'Con un elastico, in un angolo tranquillo.',
+  'hammer-curl':'Presa a martello: più avambraccio.','cable-curl':'Tensione costante dal basso all’alto.',
+  'superman':'Lombari a corpo libero sul tappetino.','glute-bridge':'Glutei e lombari a terra.',
+  'goblet-squat':'Squat con un manubrio: cosce e glutei.','lunge-static':'Una gamba alla volta, con o senza pesi.',
+  'step-up':'Basta un box o una panca bassa.','lying-curl':'Femorali alla macchina, da sdraiato.',
+  'db-rdl':'Femorali e glutei con i manubri.','hip-thrust':'Il re degli esercizi per i glutei.',
+  'calf-legpress':'Polpacci alla leg press.','db-curl':'Il curl classico con i manubri.','plank':'Il plank classico.'
+};
+Object.keys(ALTS).forEach(k=>{ EX[k].alts=ALTS[k]; });
+const PARENT = {}; Object.keys(ALTS).forEach(k=>ALTS[k].forEach(a=>{ if(!PARENT[a]) PARENT[a]=k; }));
+Object.keys(EX).forEach(k=>{ if(!EX[k].alts){ const sib=new Set(); Object.keys(ALTS).forEach(p=>{ if(ALTS[p].includes(k)){ sib.add(p); ALTS[p].forEach(x=>{ if(x!==k) sib.add(x); }); } }); if(sib.size) EX[k].alts=[...sib].slice(0,3); } });
+
 Object.keys(EX).forEach(k=>EX[k].id=k);
 
 const DAYS = [
@@ -791,7 +1166,7 @@ const DAYS = [
 const BASE = {}; DAYS.forEach(d=>{ BASE[d.id]={ex:d.ex.slice(), min:d.cardio.min}; });
 const clone = o => JSON.parse(JSON.stringify(o));
 function defaultPlan(){ const days={}; DAYS.forEach(d=>{ days[d.id]={items:BASE[d.id].ex.map(k=>({ex:k,sets:EX[k].sets,reps:EX[k].reps,rest:EX[k].rest})), cardio:BASE[d.id].min}; }); return {v:1, days}; }
-function validPlan(p){ try{ return !!p && !!p.days && ['a','b','c'].every(k=>{ const d=p.days[k]; return d && Array.isArray(d.items) && d.items.length>0 && d.items.every(it=>EX[it.ex] && it.sets>=1 && it.sets<=6 && typeof it.reps==='string' && it.rest>=20 && it.rest<=300) && d.cardio>=0 && d.cardio<=60; }); }catch(e){ return false; } }
+function validPlan(p){ try{ return !!p && !!p.days && ['a','b','c'].every(k=>{ const d=p.days[k]; return d && Array.isArray(d.items) && d.items.length>0 && d.items.every(it=>EX[it.ex] && EX[it.ex].type!=='warm' && it.sets>=1 && it.sets<=6 && typeof it.reps==='string' && it.rest>=20 && it.rest<=300) && d.cardio>=0 && d.cardio<=60; }); }catch(e){ return false; } }
 
 /* ---------- Storage: account (db) con copia locale ---------- */
 const store = {
@@ -846,8 +1221,23 @@ DAYS.forEach(d=>{
 function warmText(d,w){ return w[1]===null ? `Prima serie di ${EX[d.ex[0]].name.toLowerCase()} con metà peso, 12 ripetizioni` : w[1]; }
 function IT(dayId,k){ const it=PLAN.days[dayId].items.find(x=>x.ex===k); return it?Object.assign({},EX[k],{sets:it.sets,reps:it.reps,rest:it.rest}):EX[k]; }
 const dayById = id => DAYS.find(d=>d.id===id);
-const dayOfEx = id => DAYS.find(d=>d.ex.includes(id)) || DAYS.find(d=>BASE[d.id].ex.includes(id));
-function dayMinutes(d){ let s=7*60; d.ex.forEach(id=>{ const e=IT(d.id,id); s+=e.sets*(45+e.rest); }); return Math.round(s/60)+d.cardio.min; }
+const dayOfEx = id => DAYS.find(d=>d.ex.includes(id)) || DAYS.find(d=>BASE[d.id].ex.includes(id)) || (PARENT[id] && (DAYS.find(d=>d.ex.includes(PARENT[id])) || DAYS.find(d=>BASE[d.id].ex.includes(PARENT[id])))) || DAYS.find(d=>WU[d.id].moves.some(m=>m[0]===id)) || DAYS[0];
+const WU = {
+  a:{cardio:{name:'Cyclette o ellittica', min:5, icon:'bike'}, moves:[['arm-circles','10 in avanti + 10 indietro'],['band-pullapart','15, con elastico leggero o a vuoto'],['pushup-knee','8 lenti']]},
+  b:{cardio:{name:'Vogatore o ellittica', min:5, icon:'walk'}, moves:[['arm-circles','10 in avanti + 10 indietro'],['band-pullapart','15, con elastico leggero o a vuoto'],['hip-hinge','10 lenti']]},
+  c:{cardio:{name:'Cyclette, resistenza bassa', min:5, icon:'bike'}, moves:[['bw-squat','10 lenti'],['leg-swing','10 per gamba'],['glute-bridge','10'],['lunge-static','6 per gamba, senza pesi']]}
+};
+const WU_CUE='Ritmo leggero: respiri più veloce ma riesci ancora a parlare.';
+const fmtKg = x => String(Math.round(x*10)/10).replace('.',',');
+function rampFor(ids){
+  return ids.filter(k=>EX[k].type==='kg' && !EX[k].assist).slice(0,2).map((k,i)=>{
+    const e=EX[k], l=DATA.last[k], w=l&&l.length?Math.max(...l.map(x=>x.kg)):null, st=e.perSide?1:2.5, r=x=>Math.max(st,Math.round(x/st)*st);
+    const txt = i===0 ? (w?`12 ripetizioni con ${fmtKg(r(w*.5))} kg, poi 6 con ${fmtKg(r(w*.75))} kg. 45″ di pausa tra le due.`:'12 ripetizioni con circa metà del peso che userai, poi 6 con circa tre quarti. 45″ di pausa tra le due.')
+                      : (w?`10 ripetizioni con ${fmtKg(r(w*.5))} kg.`:'10 ripetizioni con circa metà del peso che userai.');
+    return {ex:k, txt};
+  });
+}
+function dayMinutes(d){ let s=10*60; d.ex.forEach(id=>{ const e=IT(d.id,id); s+=e.sets*(45+e.rest); }); return Math.round(s/60)+d.cardio.min; }
 
 /* ---------- Stato ---------- */
 const S = { session: (()=>{ const x=store.get('session',null); return x&&x.ex&&x.par?x:null; })(), stageSpeed:1, paused:false, libFilter:'all', returnTo:null };
@@ -859,6 +1249,7 @@ function phaseAt(ex,tt){
   const hold = ex.squeeze?0.8:0.4, A=ex.up, B=hold, C=ex.down, D=0.5, tot=A+B+C+D;
   let x = tt % tot;
   if(ex.hold) return {t:Math.sin(tt*1.6)*.5+.5, label:'Tieni la posizione', sub:'respira', k:'hold'};
+  if(ex.cycle) return {t:(tt/(ex.period||2.4))%1, label:ex.cue[0], sub:ex.cue[1]||'', k:'cyc'};
   if(x<A){ const u=x/A; return {t:ease(u), label:ex.cue[0], sub:'espira', k:'up'}; } x-=A;
   if(x<B) return {t:1, label:ex.squeeze?'Stringi':ex.cue[0], sub:ex.squeeze?'1 secondo':'espira', k:'top'}; x-=B;
   if(x<C){ const u=x/C; return {t:1-ease(u), label:ex.cue[1], sub:'inspira', k:'down'}; }
@@ -958,6 +1349,16 @@ function vHome(){
   </main>${nav('home')}`;
 }
 
+function warmBlock(d){
+  const wu=WU[d.id], ramp=rampFor(d.ex);
+  return `<div class="block-h"><b>Riscaldamento</b><small>10 min · in 3 fasi</small></div>
+  <div class="wu">
+    <div class="wu-ph"><span class="k">1</span><div><b>Attiva il corpo · ${wu.cardio.min}′</b><p>${wu.cardio.name}. ${WU_CUE}</p></div></div>
+    <div class="wu-ph"><span class="k">2</span><div><b>Mobilità · 3′</b><p>Movimenti lenti e ampi. Tocca per vedere come si fanno.</p></div></div>
+    ${wu.moves.map(([k,dose])=>`<button class="wu-mv" data-go="ex-${k}"><span class="thumb sm">${figSVG(EX[k],.55)}</span><span><b>${EX[k].name}</b><small>${dose}</small></span><span class="chev">${I.chev}</span></button>`).join('')}
+    <div class="wu-ph"><span class="k">3</span><div><b>Serie di avvicinamento · 2′</b>${ramp.length?ramp.map(r=>`<p><b>${EX[r.ex].name}:</b> ${r.txt}</p>`).join(''):'<p>Fai la prima serie del primo esercizio con metà dello sforzo.</p>'}<p>Queste serie non si contano: servono a preparare muscoli e articolazioni al peso vero.</p></div></div>
+  </div>`;
+}
 function vDay(id){
   const d=dayById(id); setColor(d.color);
   const sets=d.ex.reduce((a,k)=>a+IT(d.id,k).sets,0);
@@ -965,7 +1366,7 @@ function vDay(id){
     <div class="top"><button class="iconbtn" data-go="home" aria-label="Indietro">${I.back}</button><span class="eyebrow">Giorno ${d.letter} di 3</span><span style="width:44px"></span></div>
     <header class="dayhead"><span class="pill"><span class="dot"></span>${d.name}</span><h1>${d.title}</h1><p>${d.sub}. Riposa un giorno prima del prossimo allenamento.</p></header>
     <section class="stats"><div><b>${dayMinutes(d)}′</b><small>Durata</small></div><div><b>${d.ex.length}</b><small>Esercizi</small></div><div><b>${sets}</b><small>Serie totali</small></div></section>
-    <section class="block warmb"><div class="block-h"><b>Riscaldamento</b><small>7 min</small></div><ul class="warm">${d.warm.map(w=>`<li><span>${w[0]}</span>${warmText(d,w)}</li>`).join('')}</ul></section>
+    <section class="block warmb">${warmBlock(d)}</section>
     <section class="block exb" aria-label="Esercizi">
       <div class="block-h"><b>Esercizi</b><small>Tocca per vedere come si fa</small></div>
       ${d.ex.map((k,i)=>{ const e=IT(d.id,k); return `<button class="exrow" data-go="ex-${k}"><span class="n">${i+1}</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small><i>${e.sets} × ${e.reps}</i><span>· recupero ${fmtRest(e.rest)}</span></small></span><span class="chev">${I.chev}</span></button>`; }).join('')}
@@ -975,25 +1376,45 @@ function vDay(id){
   <div class="sticky"><div class="in"><button class="btn" data-start="${d.id}">${I.play}Inizia l’allenamento</button></div></div>`;
 }
 
+function altRows(list){
+  return list.map(k=>{ const e=EX[k]; return `<button class="exrow" data-go="ex-${k}"><span class="n">·</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${WHY[k]||e.equip}</small></span><span class="chev">${I.chev}</span></button>`; }).join('');
+}
+function planSwapBtn(id){
+  const e=EX[id]; if(e.type==='warm') return '';
+  const inDay=DAYS.find(d=>d.ex.includes(id));
+  if(!inDay){
+    const par=Object.keys(ALTS).filter(p=>ALTS[p].includes(id)).map(p=>({p,d:DAYS.find(d=>d.ex.includes(p))})).find(x=>x.d);
+    if(par) return `<button class="btn ghost" data-planswap="${par.d.id}|${par.p}|${id}">${I.swap}Mettila nella scheda al posto di ${EX[par.p].name}</button>`;
+    return '';
+  }
+  const orig=Object.keys(ALTS).find(p=>ALTS[p].includes(id) && !DAYS.some(d=>d.ex.includes(p)) && BASE[inDay.id].ex.includes(p));
+  return orig ? `<button class="btn ghost" data-planswap="${inDay.id}|${id}|${orig}">${I.swap}Rimetti ${EX[orig].name} nella scheda</button>` : '';
+}
 function vEx(id){
   const d=dayOfEx(id), e=IT(d.id,id); setColor(d.color);
   const backTo = S.returnTo || ('day-'+d.id);
-  const tempo = e.hold ? '' : `<b>Ritmo:</b> circa ${Math.round(e.up)} secondo in spinta${e.squeeze?', 1 di pausa':''} e ${Math.round(e.down)} secondi per tornare. L’animazione segue questo ritmo.`;
+  const warm = e.type==='warm';
+  const tempo = (e.hold||e.cycle) ? '' : `<b>Ritmo:</b> circa ${Math.round(e.up)} secondo in spinta${e.squeeze?', 1 di pausa':''} e ${Math.round(e.down)} secondi per tornare. L’animazione segue questo ritmo.`;
+  const pill = warm ? 'Riscaldamento' : d.ex.includes(id) ? `Giorno ${d.letter} · ${d.name}` : (PARENT[id] ? `Alternativa · ${EX[PARENT[id]].name}` : 'Fuori dalla scheda');
+  const facts = warm ? `<div class="fact"><b>${e.reps}</b><small>Ripetizioni</small></div><div class="fact"><b>Lento</b><small>Ritmo</small></div><div class="fact"><b>—</b><small>Recupero</small></div>`
+    : `<div class="fact"><b>${e.sets}</b><small>Serie</small></div><div class="fact"><b>${e.reps}</b><small>${e.hold?'Secondi':'Ripetizioni'}</small></div><div class="fact"><b>${fmtRest(e.rest)}</b><small>Recupero</small></div>`;
+  const alts = (e.alts||[]).filter(k=>EX[k] && EX[k].type!=='warm');
   return `<main class="view exv no-nav">
     <div class="top"><button class="iconbtn" data-go="${backTo}" aria-label="Indietro">${I.back}</button><span class="eyebrow">${e.equip}</span><span style="width:44px"></span></div>
-    <header class="dayhead"><span class="pill"><span class="dot"></span>${d.ex.includes(id)?`Giorno ${d.letter} · ${d.name}`:'Fuori dalla scheda'}</span><h1>${e.name}</h1></header>
+    <header class="dayhead"><span class="pill"><span class="dot"></span>${pill}</span><h1>${e.name}</h1></header>
     <div class="exleft">${stageHTML(e)}
-    <section class="facts"><div class="fact"><b>${e.sets}</b><small>Serie</small></div><div class="fact"><b>${e.reps}</b><small>${e.hold?'Secondi':'Ripetizioni'}</small></div><div class="fact"><b>${fmtRest(e.rest)}</b><small>Recupero</small></div></section>
+    <section class="facts">${facts}</section>
     <section class="chips" aria-label="Muscoli">${e.primary.map(m=>`<span class="chip p">${m}</span>`).join('')}${e.secondary.map(m=>`<span class="chip s">${m}</span>`).join('')}</section></div>
     <div class="exright">
-    <section class="block"><div class="block-h"><b>Prima di iniziare</b><small>Regolazione</small></div><div class="guide">${e.setup.map((s,i)=>`<div class="gstep"><span class="k">${i+1}</span><p>${s}</p></div>`).join('')}</div></section>
+    <section class="block"><div class="block-h"><b>Prima di iniziare</b><small>${warm?'Posizione':'Regolazione'}</small></div><div class="guide">${e.setup.map((s,i)=>`<div class="gstep"><span class="k">${i+1}</span><p>${s}</p></div>`).join('')}</div></section>
     <section class="block"><div class="block-h"><b>Esecuzione</b><small>Passo per passo</small></div><div class="guide">${e.steps.map((s,i)=>`<div class="gstep"><span class="k">${i+1}</span><p>${s}</p></div>`).join('')}</div></section>
     <section class="block"><div class="block-h"><b>Errori da evitare</b></div><div class="guide">${e.errors.map(s=>`<div class="gstep err"><span class="k">${I.x}</span><p>${s}</p></div>`).join('')}</div></section>
     <section class="duo"><div class="mini"><span class="ic">${I.wind}</span><b>Respirazione</b><p>${e.breath}</p></div><div class="mini"><span class="ic">${I.target}</span><b>Cosa devi sentire</b><p>${e.feel}</p></div></section>
-    ${e.type==='kg'?`<div class="note"><b>Peso giusto:</b> alla fine della serie devi sentire che ne avresti fatte ancora 2 o 3, non di più.${e.perSide?' Il peso indicato è per ogni manubrio.':''}</div>`:''}
+    ${e.type==='kg'?`<div class="note"><b>${e.assist?'Contrappeso':'Peso giusto'}:</b> ${e.assist?'qui il peso ti aiuta: più ne metti, più è facile. Abbassalo un po’ quando completi tutte le ripetizioni.':'alla fine della serie devi sentire che ne avresti fatte ancora 2 o 3, non di più.'}${e.perSide?' Il peso indicato è per ogni lato.':''}</div>`:''}
     ${tempo?`<div class="note">${tempo}</div>`:''}
-    <div class="note"><b>Macchina occupata?</b> ${e.alt}</div>
-    <button class="btn ghost" data-ask="${id}">${I.chat}Chiedi al coach su questo esercizio</button></div>
+    ${alts.length?`<section class="block"><div class="block-h"><b>Alternative</b><small>Se è occupata o non c’è</small></div>${altRows(alts)}</section>`:''}
+    ${planSwapBtn(id)}
+    ${warm?'':`<button class="btn ghost" data-ask="${id}">${I.chat}Chiedi al coach su questo esercizio</button>`}</div>
   </main>`;
 }
 
@@ -1005,8 +1426,9 @@ function vLib(){
     <header class="hello"><h1>Esercizi</h1><p>Tutti i movimenti della scheda, con la tecnica spiegata.</p></header>
     <div class="search" role="group" aria-label="Filtra">${[['all','Tutti'],['a','Push'],['b','Pull'],['c','Gambe']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     ${groups.map(d=>`<section class="block" style="--c:${d.color}"><div class="block-h"><b>${d.title}</b><small>Giorno ${d.letter}</small></div>${d.ex.map((k,i)=>{const e=EX[k];return `<button class="exrow" data-go="ex-${k}"><span class="n">${i+1}</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${e.primary.join(', ')}</small></span><span class="chev">${I.chev}</span></button>`;}).join('')}</section>`).join('')}
-    ${(()=>{ if(f!=='all') return ''; const used=new Set(DAYS.flatMap(d=>d.ex)); const rest=Object.keys(EX).filter(k=>!used.has(k)); if(!rest.length) return '';
-      return `<section class="block"><div class="block-h"><b>Fuori dalla scheda</b><small>Alternative</small></div>${rest.map(k=>{const e=EX[k];return `<button class="exrow" data-go="ex-${k}" style="--c:${dayOfEx(k).color}"><span class="n">·</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${e.primary.join(', ')}</small></span><span class="chev">${I.chev}</span></button>`;}).join('')}</section>`; })()}
+    ${(()=>{ if(f!=='all') return ''; const used=new Set(DAYS.flatMap(d=>d.ex)); const row=k=>{const e=EX[k];return `<button class="exrow" data-go="ex-${k}" style="--c:${dayOfEx(k).color}"><span class="n">·</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${e.primary.join(', ')}</small></span><span class="chev">${I.chev}</span></button>`;};
+      const alt=Object.keys(EX).filter(k=>!used.has(k) && EX[k].type!=='warm'), warm=Object.keys(EX).filter(k=>EX[k].type==='warm');
+      return (alt.length?`<section class="block"><div class="block-h"><b>Alternative</b><small>${alt.length} esercizi</small></div>${alt.map(row).join('')}</section>`:'')+`<section class="block"><div class="block-h"><b>Riscaldamento</b><small>Mobilità</small></div>${warm.map(row).join('')}</section>`; })()}
   </main>${nav('esercizi')}`;
 }
 
@@ -1040,10 +1462,39 @@ function vGuide(){
 }
 
 /* ---------- Allenamento ---------- */
+function makeLog(k,n){ const e=EX[k], prev=DATA.last[k]||[]; return Array.from({length:n},(_,j)=>({kg: e.type==='kg' ? (prev[j]?prev[j].kg:(prev[0]?prev[0].kg:e.startKg)) : 0, reps: prev[j]?prev[j].reps:(e.type==='time'?20:parseInt(e.reps)), done:false})); }
+function warmSteps(s){ const wu=WU[s.day]; return [{k:'cardio'}].concat(wu.moves.map(([ex,dose])=>({k:'move',ex,dose})),[{k:'ramp'}]); }
+function vWarm(){
+  const s=S.session, d=dayById(s.day), wu=WU[s.day]; setColor(d.color);
+  const steps=warmSteps(s), st=steps[s.wu], last=s.wu===steps.length-1;
+  const segs=steps.map((x,i)=>i<s.wu?'<i class="d"></i>':i===s.wu?'<i class="c" style="--p:0%"></i>':'<i></i>').join('');
+  let body='', title='';
+  if(st.k==='cardio'){
+    const running=s.wEnd && s.wEnd>Date.now(), tot=wu.cardio.min*60;
+    title='Attiva il corpo';
+    body=`<section class="block"><div class="cardio"><span class="ic">${I[wu.cardio.icon]}</span><span><b>${wu.cardio.name} · ${wu.cardio.min} minuti</b><small>${WU_CUE}</small></span></div></section>
+    <div style="display:grid;place-items:center"><div class="ring" style="width:200px;height:200px"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="8"/><circle data-wring cx="60" cy="60" r="52" fill="none" stroke="var(--c)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${running?(326.7*(1-(s.wEnd-Date.now())/1000/tot)).toFixed(1):326.7}"/></svg><div class="t"><b data-wtime style="font-size:46px">${running?mmss((s.wEnd-Date.now())/1000):wu.cardio.min+':00'}</b><small>${running?'rimanenti':'pronto'}</small></div></div></div>
+    ${running?'':`<button class="btn ghost" data-wtimer>${I.clock}Avvia il timer da ${wu.cardio.min} minuti</button>`}`;
+  } else if(st.k==='move'){
+    const e=EX[st.ex]; title=e.name;
+    body=`${stageHTML(e)}<section class="setcard"><div class="sh"><b>${st.dose}</b><small>Mobilità</small></div><div class="guide">${e.steps.slice(0,3).map((x,i)=>`<div class="gstep" style="padding:8px 0"><span class="k">${i+1}</span><p>${x}</p></div>`).join('')}</div></section>`;
+  } else {
+    const ramp=rampFor(s.ex); title='Serie di avvicinamento';
+    body=`<section class="setcard"><div class="sh"><b>Prima delle serie vere</b><small>2 minuti</small></div>${ramp.length?ramp.map(r=>`<div class="ramp"><span class="thumb sm">${figSVG(EX[r.ex],.9)}</span><div><b>${EX[r.ex].name}</b><p>${r.txt}</p></div></div>`).join(''):'<p>Fai la prima serie del primo esercizio con metà dello sforzo.</p>'}<p class="prev">${I.target}Non si contano: preparano muscoli e articolazioni al peso vero.</p></section>`;
+  }
+  return `<main class="view wv cardv no-nav">
+    <div class="wtop"><button class="iconbtn" data-quit aria-label="Esci dall’allenamento">${I.x}</button><div class="mid"><b>Giorno ${d.letter} · ${d.name}</b><small data-elapsed>${mmss((Date.now()-s.start)/1000)}</small></div><button class="iconbtn" data-go="day-${d.id}" aria-label="Vedi la scheda">${I.list}</button></div>
+    <div class="segs" aria-label="Avanzamento del riscaldamento">${segs}</div>
+    <div class="wname"><small>Riscaldamento · passo ${s.wu+1} di ${steps.length}</small><h1>${title}</h1></div>
+    ${body}
+  </main>
+  <div class="sticky"><div class="in" style="display:grid;gap:8px"><button class="btn" data-wnext>${last?I.play+'Inizia gli esercizi':'Fatto, avanti'+I.chev}</button>${last?'':'<button class="skip" data-wskip>Salta il riscaldamento</button>'}</div></div>`;
+}
 function newSession(dayId){
   const d=dayById(dayId), last=DATA.last;
   return { day:dayId, start:Date.now(), i:0, finished:false, restEnd:null, cardioEnd:null, ex:d.ex.slice(), par:d.ex.map(k=>{const e=IT(dayId,k);return {sets:e.sets,reps:e.reps,rest:e.rest};}), cmin:d.cardio.min,
-    log: d.ex.map(k=>{ const e=IT(dayId,k); const prev=last[k]||[]; return Array.from({length:e.sets},(_,j)=>({kg: e.type==='kg' ? (prev[j]?prev[j].kg:(prev[0]?prev[0].kg:e.startKg)) : 0, reps: prev[j]?prev[j].reps:(e.type==='time'?20:parseInt(e.reps)), done:false})); }) };
+    wu:0, orig:{},
+    log: d.ex.map(k=>makeLog(k, IT(dayId,k).sets)) };
 }
 function saveSession(){ store.set('session', S.session); }
 const wx=(s,i)=>Object.assign({},EX[s.ex[i]],s.par[i]);
@@ -1052,6 +1503,7 @@ function curSet(s){ const L=s.log[s.i]; const j=L.findIndex(x=>!x.done); return 
 function vWorkout(){
   const s=S.session; if(!s) return vHome();
   const d=dayById(s.day); setColor(d.color);
+  if(typeof s.wu==='number') return vWarm();
   if(s.i>=s.ex.length) return vCardio();
   const e=wx(s,s.i), L=s.log[s.i], j=Math.max(0,curSet(s)), set=L[j];
   const last=DATA.last[e.id];
@@ -1060,12 +1512,12 @@ function vWorkout(){
   return `<main class="view wv no-nav">
     <div class="wtop"><button class="iconbtn" data-quit aria-label="Esci dall’allenamento">${I.x}</button><div class="mid"><b>Giorno ${d.letter} · ${d.name}</b><small data-elapsed>${mmss((Date.now()-s.start)/1000)}</small></div><button class="iconbtn" data-go="day-${d.id}" aria-label="Vedi la scheda">${I.list}</button></div>
     <div class="segs" aria-label="Avanzamento">${segs}</div>
-    <div class="wname"><small>Esercizio ${s.i+1} di ${s.ex.length} · ${e.equip}</small><h1>${e.name}</h1><button class="how" data-how="${e.id}">${I.book}Rivedi la tecnica</button></div>
+    <div class="wname"><small>Esercizio ${s.i+1} di ${s.ex.length} · ${e.equip}</small><h1>${e.name}</h1><button class="how" data-how="${e.id}">${I.book}Rivedi la tecnica</button>${(()=>{ if(L.some(x=>x.done)) return ''; const base=(s.orig&&s.orig[s.i])||e.id; const opts=[base].concat(EX[base].alts||[]).filter(x=>x!==e.id && EX[x] && EX[x].type!=='warm').slice(0,3); return opts.length?`<div class="swap"><span>Occupata? Fai invece</span>${opts.map(x=>`<button data-swap="${x}">${EX[x].name}</button>`).join('')}</div>`:''; })()}</div>
     <div class="wleft">${stageHTML(e)}</div>
     <section class="setcard">
       <div class="sh"><b>Serie ${j+1} di ${L.length}</b><small>Obiettivo ${e.reps}${e.type==='time'?'':' rip'}</small></div>
       <div class="steppers">
-        ${e.type==='kg'?`<div class="stepper"><label for="kgv">Peso${e.perSide?' per manubrio':''}</label><div class="row"><button data-step="kg" data-d="-1" aria-label="Meno peso">${I.minus}</button><output id="kgv">${String(set.kg).replace('.',',')}<small>kg</small></output><button data-step="kg" data-d="1" aria-label="Più peso">${I.plus}</button></div></div>`
+        ${e.type==='kg'?`<div class="stepper"><label for="kgv">${e.assist?'Contrappeso':'Peso'}${e.perSide?' per lato':''}</label><div class="row"><button data-step="kg" data-d="-1" aria-label="Meno peso">${I.minus}</button><output id="kgv">${String(set.kg).replace('.',',')}<small>kg</small></output><button data-step="kg" data-d="1" aria-label="Più peso">${I.plus}</button></div></div>`
           :`<div class="stepper"><label>Carico</label><div class="row" style="justify-content:center;height:40px"><output style="font-size:20px">Corpo libero</output></div></div>`}
         <div class="stepper"><label for="rpv">${e.type==='time'?'Secondi':'Ripetizioni'}</label><div class="row"><button data-step="reps" data-d="-1" aria-label="Meno">${I.minus}</button><output id="rpv">${set.reps}<small>${unit}</small></output><button data-step="reps" data-d="1" aria-label="Più">${I.plus}</button></div></div>
       </div>
@@ -1126,6 +1578,13 @@ function updateTimers(){
     if(t) t.textContent=mmss(left);
     if(r) r.setAttribute('stroke-dashoffset', (326.7*(1-Math.max(0,left)/s.restDur)).toFixed(1));
     if(left<=0){ s.restEnd=null; saveSession(); beep(); restOverlay(); render(); }
+  }
+  if(s.wEnd){
+    const left=(s.wEnd-Date.now())/1000, tot=WU[s.day].cardio.min*60;
+    const t=document.querySelector('[data-wtime]'), r=document.querySelector('[data-wring]');
+    if(t) t.textContent=mmss(left);
+    if(r) r.setAttribute('stroke-dashoffset',(326.7*(1-Math.max(0,left)/tot)).toFixed(1));
+    if(left<=0){ s.wEnd=null; saveSession(); beep(); toast('Fatto! Passa alla mobilità.'); render(); }
   }
   if(s.cardioEnd){
     const left=(s.cardioEnd-Date.now())/1000, tot=s.cmin*60;
@@ -1223,7 +1682,7 @@ function planText(){
   return DAYS.map(d=>`Giorno ${d.letter} (day "${d.id}", ${d.name}: ${d.title}); cardio finale: ${d.cardio.name} ${d.cardio.min} min\n`+d.ex.map((k,i)=>{ const e=IT(d.id,k); return `  ${i+1}. ${e.name} [${k}] ${e.sets}×${e.reps}${e.type==='time'?'':' rip'}, recupero ${e.rest} s`; }).join('\n')).join('\n');
 }
 function coachContext(){
-  const lib=Object.values(EX).map(e=>`- ${e.id}: ${e.name} (${e.equip}; ${e.primary.join(', ')}${e.secondary.length?'; anche '+e.secondary.join(', '):''})`).join('\n');
+  const lib=Object.values(EX).filter(e=>e.type!=='warm').map(e=>`- ${e.id}: ${e.name} (${e.equip}; ${e.primary.join(', ')}${e.secondary.length?'; anche '+e.secondary.join(', '):''})${PARENT[e.id]?' · alternativa a '+EX[PARENT[e.id]].name:''}`).join('\n');
   const last=Object.keys(DATA.last).filter(k=>EX[k]).map(k=>`- ${EX[k].name}: ${DATA.last[k].map(x=>EX[k].type==='kg'?`${x.kg} kg × ${x.reps}`:`${x.reps}${EX[k].type==='time'?' s':' rip'}`).join(', ')}${EX[k].perSide?' (kg per manubrio)':''}`).join('\n')||'nessuno ancora';
   const hist=DATA.history.slice(-10).map(x=>`- ${new Date(x.date).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}: Giorno ${dayById(x.day).letter}, ${Math.round(x.dur/60)} min, ${x.sets} serie`).join('\n')||'nessun allenamento registrato';
   return `Sei il Coach dentro l'app "Coach Tascabile": un istruttore di sala esperto, calmo e incoraggiante, che parla in modo semplice. L'utente si allena da solo, senza personal trainer, è alle prime armi ed è una persona introversa. Obiettivo principale: dimagrire. La scheda è su 3 giorni (Push, Pull, Gambe), soprattutto a macchinari, con cardio alla fine.
@@ -1389,6 +1848,7 @@ document.addEventListener('click',ev=>{
   if(t.hasAttribute('data-copy')){ const txt=exportData(); try{ navigator.clipboard.writeText(txt).then(()=>toast('Dati copiati. Ora incollali nell’altra app.'),()=>dataDialog('copy')); }catch(e){ dataDialog('copy'); } return; }
   if(t.hasAttribute('data-paste')){ dataDialog('paste'); return; }
   if(t.hasAttribute('data-import')){ const ta=document.getElementById('dtext'); try{ importData(ta.value); $ov.innerHTML=''; render(); toast('Dati importati.'); }catch(e){ document.getElementById('derr').textContent=e.message; } return; }
+  if(t.dataset.planswap){ const [dy,from,to]=t.dataset.planswap.split('|'); const it=PLAN.days[dy].items.find(x=>x.ex===from); if(it && EX[to] && !PLAN.days[dy].items.some(x=>x.ex===to)){ it.ex=to; it.sets=EX[to].sets; it.reps=EX[to].reps; it.rest=EX[to].rest; persist('plan'); render(); toast(`Fatto: ${EX[to].name} è nel Giorno ${dayById(dy).letter}.`); } return; }
   if(t.dataset.sugg){ coachSend(t.dataset.sugg); return; }
   if(t.hasAttribute('data-cstop')){ if(COACH.ctrl) COACH.ctrl.abort(); return; }
   if(t.hasAttribute('data-cnew')){ if(COACH.ctrl) COACH.ctrl.abort(); COACH.msgs=[]; COACH.draft=''; saveCoach(); render(); return; }
@@ -1408,6 +1868,10 @@ document.addEventListener('click',ev=>{
     s.log[s.i].forEach((x,k)=>{ if(!x.done && k>curSet(s)){ if(t.dataset.step==='kg') x.kg=set.kg; } });
     saveSession(); render(); return;
   }
+  if(t.dataset.swap && s){ const k=t.dataset.swap; if(EX[k] && !s.log[s.i].some(x=>x.done)){ s.orig=s.orig||{}; if(!s.orig[s.i]) s.orig[s.i]=s.ex[s.i]; if(s.orig[s.i]===k) delete s.orig[s.i]; s.ex[s.i]=k; s.log[s.i]=makeLog(k,s.par[s.i].sets); saveSession(); render(); toast(`Ok, oggi fai ${EX[k].name}.`); } return; }
+  if(t.hasAttribute('data-wtimer') && s){ s.wEnd=Date.now()+WU[s.day].cardio.min*60000; saveSession(); render(); return; }
+  if(t.hasAttribute('data-wnext') && s){ s.wEnd=null; s.wu++; if(s.wu>=warmSteps(s).length) s.wu=null; saveSession(); render(); window.scrollTo(0,0); return; }
+  if(t.hasAttribute('data-wskip') && s){ s.wEnd=null; s.wu=null; saveSession(); render(); window.scrollTo(0,0); return; }
   if(t.hasAttribute('data-setdone') && s){
     try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
     const e=wx(s,s.i), L=s.log[s.i], j=curSet(s);
