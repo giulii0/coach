@@ -1235,17 +1235,17 @@ Object.assign(EX, {
   alt:'Piegamenti sulle ginocchia con le mani vicine.'
 },
 'triceps-machine':{
-  name:'Triceps machine', equip:'Macchina per tricipiti', view:'side', floor:207, type:'kg', startKg:15,
+  name:'Triceps press', equip:'Macchina con maniglia sopra la testa', view:'side', floor:207, type:'kg', startKg:15,
   primary:['Tricipiti'], secondary:[], hl:['triceps'],
-  sets:3, reps:'10–12', rest:60, cue:['Stendi','Torna piano'], up:1, down:2.2, squeeze:true,
+  sets:3, reps:'10–12', rest:60, cue:['Stendi su','Torna piano'], up:1, down:2.2, squeeze:true,
   poses:[{hx:112,hy:150,t:-92,h:-86,u:-102,f:126,th:2,sh:88,ft:0},{hx:112,hy:150,t:-92,h:-86,u:-102,f:-96,th:2,sh:88,ft:0}],
-  eq:(J,p)=>{ const H=J.H, pad=P(lp(J.S,J.E,.55),p.u+90,8); return [ln(P(lp(H,J.S,-.08),p.t-90,15),P(lp(H,J.S,.9),p.t-90,15),12,'eq')+ln([H[0]-20,H[1]+13],[H[0]+28,H[1]+13],11,'eq')+ln([H[0]-4,H[1]+18],[H[0]-4,205],7,'eq')+ci(J.E,5,'eq2f'),
-      ln(P(pad,p.u,-14),P(pad,p.u,12),9,'eq')+ln([J.W[0],J.W[1]-8],[J.W[0],J.W[1]+8],6,'eq2')]; },
-  setup:['Regola il sedile: gomiti appoggiati al cuscino, circa all’altezza delle spalle.','Schiena appoggiata, piedi a terra.'],
-  steps:['Impugna le maniglie con i gomiti piegati.','Stendi le braccia muovendo solo gli avambracci: i gomiti restano fermi.','Stringi un secondo a braccia tese.','Torna piano finché senti allungare il retro del braccio.'],
-  errors:['Gomiti che si aprono','Staccare la schiena','Usare lo slancio','Ritorno veloce'],
-  breath:'Espira stendendo, inspira tornando.', feel:'Lavoro sul retro del braccio.',
-  alt:'Push-down al cavo.'
+  eq:(J,p)=>{ const H=J.H, pul=[H[0]-30,J.S[1]+6]; return [ln(P(lp(H,J.S,-.08),p.t-90,15),P(lp(H,J.S,.95),p.t-90,15),12,'eq')+ln([H[0]-20,H[1]+13],[H[0]+28,H[1]+13],11,'eq')+ln([H[0]-4,H[1]+18],[H[0]-4,205],7,'eq')+ln([H[0]-30,205],[H[0]-30,J.S[1]-4],8,'eq')+ci(pul,5,'eq2f')+ln(pul,J.W,1.6,'cab'),
+      ci(J.W,5,'eq2f')+ln([J.W[0]-10,J.W[1]],[J.W[0]+10,J.W[1]],4,'eq2')]; },
+  setup:['Regola l’altezza del sedile: seduto, la maniglia deve arrivare dietro la testa con i gomiti ben piegati.','Usa la leva di pre-carico per portare la maniglia verso di te prima di iniziare.','Schiena appoggiata allo schienale, piedi a terra.'],
+  steps:['Impugna la maniglia dietro la testa, gomiti puntati in alto e vicini alla testa.','Stendi le braccia verso l’alto muovendo solo gli avambracci.','Stringi un secondo a braccia tese, senza bloccare di scatto i gomiti.','Torna giù piano finché senti allungare il retro del braccio.'],
+  errors:['Gomiti che si aprono verso l’esterno','Staccare la schiena o inarcarla','Usare lo slancio','Lasciar tornare la maniglia di colpo'],
+  breath:'Espira stendendo, inspira tornando.', feel:'Lavoro e allungamento sul retro del braccio.',
+  alt:'French press ai cavi o push-down al cavo.'
 },
 'hex-press':{
   name:'Hex press', equip:'Manubri e panca', view:'side', floor:212, type:'kg', startKg:8, perSide:true,
