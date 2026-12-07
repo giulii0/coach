@@ -1121,13 +1121,168 @@ Object.assign(EX, {
   breath:'Inspira scendendo, espira risalendo.', feel:'Dietro coscia che si allunga, schiena dritta.'
 }
 });
+/* ---------- Esercizi della scheda del PT (dicembre 2026) ---------- */
+const SMITH_A = 120-(-86), SMITH_F = -80-(-86);
+Object.assign(EX, {
+'smith-squat':{
+  name:'Squat al multipower', equip:'Multipower (Smith machine)', view:'side', floor:211, type:'kg', startKg:10, anchor:'A',
+  primary:['Quadricipiti','Glutei'], secondary:['Femorali','Core'], hl:['quads','glutes'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi su','Scendi piano'], up:1.2, down:2.4,
+  poses:[{hx:140,hy:120,t:-86,h:-88,u:-86+SMITH_A,f:-86+SMITH_F,th:91,sh:89,ft:0},{hx:140,hy:120,t:-62,h:-72,u:-62+SMITH_A,f:-62+SMITH_F,th:14,sh:110,ft:0}],
+  eq:(J)=>{ const x=J.W[0]-2; return [ln([x,211],[x,12],6,'eq')+ln([x-14,12],[x+14,12],6,'eq'), ci([J.W[0],J.W[1]-2],11,'eq2f')+ln([J.W[0]-4,J.W[1]-2],[J.W[0]+4,J.W[1]-2],3,'eq')]; },
+  setup:['Regola la barra all’altezza delle spalle e mettiti sotto: poggia sui trapezi, non sul collo.','Piedi larghi come le spalle e un po’ avanti rispetto alla barra, punte appena aperte.','Sblocca la barra ruotando i polsi, mani poco più larghe delle spalle.'],
+  steps:['Petto alto, addome contratto, sguardo avanti.','Scendi portando il sedere indietro e in basso, come per sederti.','Arriva con le cosce circa parallele al pavimento, senza curvare la schiena.','Spingi con tutta la pianta del piede e risali senza bloccare le ginocchia.'],
+  errors:['Ginocchia che cadono verso l’interno','Talloni che si staccano da terra','Curvare la schiena in basso','Barra sul collo invece che sui trapezi'],
+  breath:'Inspira scendendo, espira spingendo su.', feel:'Cosce e glutei che spingono, schiena comoda.',
+  alt:'Leg press 45° o goblet squat con un manubrio.'
+},
+'hack-squat':{
+  name:'Hack squat', equip:'Macchina', view:'side', floor:214, type:'kg', startKg:20, anchor:'A',
+  primary:['Quadricipiti','Glutei'], secondary:['Femorali'], hl:['quads','glutes'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi','Scendi piano'], up:1.2, down:2.4,
+  poses:[{hx:118,hy:118,t:-112,h:-104,u:62,f:-112,th:70,sh:72,ft:-14},{hx:118,hy:118,t:-112,h:-104,u:62,f:-112,th:22,sh:118,ft:-14}],
+  eq:(J,p)=>{ const back=p.t-90, a=P(lp(J.H,J.S,-.25),back,15), b=P(lp(J.H,J.S,1.05),back,15), r1=P(a,back,9), d=ang(J.S,J.H);
+    const pl=P(J.A,p.ft+90,5);
+    return [ ln(P(r1,d,70),P(r1,d+180,18),6,'eq')+ln(a,b,12,'eq')+ln(P(r1,d,70),[P(r1,d,70)[0],214],6,'eq')+ln(P(pl,p.ft,26),P(pl,p.ft+180,14),8,'eq')+ln([60,214],[240,214],6,'eq'),
+      ci(P(J.S,p.t,-2),6.5,'eq2f') ]; },
+  setup:['Schiena e bacino ben appoggiati allo schienale, spalle sotto i cuscinetti.','Piedi al centro della pedana, larghi come le spalle, punte appena aperte.','Togli le sicure solo quando sei in posizione e a gambe distese.'],
+  steps:['Scendi piegando le ginocchia, lento e controllato.','Fermati con le cosce circa parallele alla pedana, o prima se il bacino si stacca.','Spingi con talloni e pianta del piede.','Risali quasi a gambe tese, senza bloccare le ginocchia.'],
+  errors:['Bloccare le ginocchia in alto','Staccare bacino o schiena dallo schienale','Ginocchia che si chiudono verso l’interno','Scendere di colpo'],
+  breath:'Inspira scendendo, espira spingendo.', feel:'Cosce davanti che lavorano forte, ginocchia comode.',
+  alt:'Leg press 45° o squat al multipower.'
+},
+'arnold-press':{
+  name:'Arnold press', equip:'Manubri e panca', view:'front', floor:212, type:'kg', startKg:6, perSide:true,
+  primary:['Spalle'], secondary:['Tricipiti'], hl:['delts','ua'],
+  sets:3, reps:'10–12', rest:90, cue:['Ruota e spingi','Scendi ruotando'], up:1.3, down:2.4,
+  poses:[Object.assign({cx:150,sy:96,u:74,us:.3,f:-122,fs:.6},SEATF),Object.assign({cx:150,sy:96,u:-64,f:-82},SEATF)],
+  eq:(J)=>{ const cx=J.cx; return [rr(cx-30,J.sy-40,60,100,14,'eqf')+ln([cx-30,J.hy+9],[cx+30,J.hy+9],11,'eq')+ln([cx,J.hy+12],[cx,212],7,'eq'), DBH(J.WR)+DBH(J.WL)]; },
+  setup:['Panca con lo schienale quasi verticale, schiena ben appoggiata.','Manubri davanti alle spalle, palmi rivolti verso di te, gomiti davanti al petto.'],
+  steps:['Spingi verso l’alto e intanto apri i gomiti di lato, ruotando i palmi in avanti.','In alto i palmi guardano avanti e le braccia sono quasi tese.','Scendi facendo lo stesso movimento al contrario: i palmi tornano verso di te.','Movimento fluido: la rotazione accompagna la spinta, non arriva dopo.'],
+  errors:['Inarcare la zona lombare','Prima ruotare e poi spingere, a scatti','Bloccare i gomiti in alto','Manubri troppo pesanti'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Spalle che lavorano davanti e di lato.',
+  alt:'Lento avanti con manubri, oppure shoulder press alla macchina.'
+},
+'fitball-press':{
+  name:'Lento avanti sulla fitball', equip:'Manubri e fitball', view:'front', floor:212, type:'kg', startKg:5, perSide:true,
+  primary:['Spalle'], secondary:['Tricipiti','Core'], hl:['delts','ua'],
+  sets:3, reps:'10–12', rest:60, cue:['Spingi su','Scendi piano'], up:1.1, down:2.2,
+  poses:[Object.assign({cx:150,sy:96,u:10,f:-86},SEATF,{th:80,ths:.34,sh:96}),Object.assign({cx:150,sy:96,u:-64,f:-82},SEATF,{th:80,ths:.34,sh:96})],
+  eq:(J)=>[ci([J.cx,J.hy+31],27,'eqf'), DBH(J.WR)+DBH(J.WL)],
+  setup:['Siediti al centro della fitball, piedi ben piantati a terra e un po’ larghi per stare stabile.','Manubri all’altezza delle spalle, palmi in avanti.'],
+  steps:['Addome contratto e schiena dritta: la palla resta ferma.','Spingi in alto finché le braccia sono quasi tese.','Scendi lento fino all’altezza del mento.','Se perdi l’equilibrio, prendi manubri più leggeri.'],
+  errors:['Inarcare la schiena all’indietro','Piedi troppo vicini: perdi l’equilibrio','Scendere troppo in fretta','Spalle che salgono verso le orecchie'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Spalle che lavorano, addome attivo per stare in equilibrio.',
+  alt:'Lento avanti con manubri su panca.'
+},
+'front-raise-bar':{
+  name:'Alzata frontale col bilanciere', equip:'Bilanciere (o barra corta)', view:'side', floor:220, type:'kg', startKg:10,
+  primary:['Spalle anteriori'], secondary:['Petto alto'], hl:['delts'],
+  sets:3, reps:'10–12', rest:60, cue:['Sali','Scendi lento'], up:1.2, down:2.4,
+  poses:[Object.assign({hx:146,hy:126,t:-90,h:-90,u:84,f:80},STAND),Object.assign({hx:146,hy:126,t:-90,h:-90,u:-2,f:-6},STAND)],
+  eq:(J)=>[ci(J.W2,10,'eq2f'), ci(J.W,10,'eq2f')+ci(J.W,3,'eq')],
+  setup:['Bilanciere leggero o barra corta, presa larga come le spalle, palmi verso il basso.','In piedi, piedi larghi come le anche, ginocchia morbide.'],
+  steps:['Barra appoggiata alle cosce, braccia distese con i gomiti appena piegati.','Solleva la barra davanti a te fino all’altezza delle spalle.','Fermati un attimo, senza salire oltre.','Scendi in due o tre secondi.'],
+  errors:['Dondolare col busto per dare slancio','Salire sopra la testa','Inarcare la schiena','Carico troppo alto'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Lavoro sulla parte davanti della spalla.',
+  alt:'Alzate frontali alternate con manubri.'
+},
+'front-raise-alt':{
+  name:'Alzate frontali alternate', equip:'Manubri', view:'side', floor:220, type:'kg', startKg:4, perSide:true,
+  primary:['Spalle anteriori'], secondary:[], hl:['delts'],
+  sets:3, reps:'10–12', rest:60, cue:['Sali','Scendi lento'], up:1.2, down:2.4,
+  poses:[Object.assign({hx:146,hy:126,t:-90,h:-90,u:84,f:80,u2:88,f2:86},STAND),Object.assign({hx:146,hy:126,t:-90,h:-90,u:-2,f:-6,u2:88,f2:86},STAND)],
+  eq:(J,p)=>[DBP(J.W2,p.f2), DBP(J.W,p.f)],
+  setup:['In piedi, un manubrio per mano, braccia lungo i fianchi con i palmi verso il basso.'],
+  steps:['Solleva un braccio davanti a te, gomito appena piegato, fino all’altezza della spalla.','Scendi piano: solo allora parte l’altro braccio.','Busto fermo e addome attivo.','Una salita per braccio vale una ripetizione per lato.'],
+  errors:['Ondeggiare col busto','Salire oltre la spalla','Lasciar cadere il braccio','Spalle che salgono verso le orecchie'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Parte davanti della spalla.',
+  alt:'Alzata frontale col bilanciere.'
+},
+'one-arm-lateral':{
+  name:'Alzata laterale a un braccio', equip:'Manubrio e un appoggio', view:'front', floor:213, type:'kg', startKg:3, perSide:true,
+  primary:['Spalle laterali'], secondary:[], hl:['delts'],
+  sets:3, reps:'10–12', rest:60, cue:['Sali','Scendi lento'], up:1.2, down:2.4,
+  poses:[{cx:156,sy:72,u:88,f:86,uL:28,fL:8,th:87,sh:90},{cx:156,sy:72,u:-1,f:6,uL:28,fL:8,th:87,sh:90}],
+  eq:(J)=>{ const W=J.WR, x=J.WL[0]-3; return [ln([x,213],[x,22],8,'eq'), ln([W[0],W[1]-8],[W[0],W[1]+8],5,'eq2')+ln([W[0]-3.5,W[1]-9],[W[0]+3.5,W[1]-9],5,'eq2')+ln([W[0]-3.5,W[1]+9],[W[0]+3.5,W[1]+9],5,'eq2')]; },
+  setup:['Mettiti di fianco a un palo o a una macchina e tienilo con una mano.','Manubrio nell’altra mano, lungo il fianco.'],
+  steps:['Busto dritto, appena inclinato dal lato dell’appoggio.','Solleva il braccio di lato, gomito appena piegato, fino all’altezza della spalla.','Fermati un attimo e scendi in tre secondi.','Finite le ripetizioni, cambia lato.'],
+  errors:['Usare lo slancio del corpo','Salire oltre la spalla','Spalla che sale verso l’orecchio','Scendere veloce'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Lato della spalla che brucia.',
+  alt:'Alzata laterale al cavo, un braccio alla volta.'
+},
+'crunch-nuca':{
+  name:'Crunch mani alla nuca', equip:'Corpo libero · tappetino', view:'side', floor:204, type:'body',
+  primary:['Addominali'], secondary:[], hl:['abs'],
+  sets:3, reps:'10–12', rest:60, cue:['Sali','Scendi piano'], up:1, down:1.8, squeeze:true,
+  poses:[{hx:150,hy:192,t:180,h:180,u:-118,f:104,th:-55,sh:60,ft:0},{hx:150,hy:192,t:-150,h:-140,u:-88,f:134,th:-55,sh:60,ft:0}],
+  eq:()=>[ln([20,202],[284,202],5,'eq'),''],
+  setup:['Sdraiati sul tappetino, ginocchia piegate e piedi a terra.'],
+  steps:['Mani dietro la testa, gomiti aperti: le mani sostengono la testa, non tirano.','Solleva le spalle arrotolando la parte alta della schiena.','La zona lombare resta appoggiata.','Scendi piano e riparti.'],
+  errors:['Tirare la testa con le mani','Gomiti che si chiudono in avanti','Salire di slancio','Trattenere il respiro'],
+  breath:'Espira salendo, inspira scendendo.', feel:'Addome contratto, collo rilassato.',
+  alt:'Crunch con le mani sul petto: più facile per il collo.'
+},
+'chest-press-narrow':{
+  name:'Chest press presa stretta', equip:'Macchina', view:'side', floor:207, type:'kg', startKg:15,
+  primary:['Petto','Tricipiti'], secondary:['Spalle anteriori'], hl:['chest','triceps'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi','Torna piano'], up:1.1, down:2.2,
+  poses:EX['chest-press'].poses, eq:EX['chest-press'].eq,
+  setup:['Regola il sedile: le maniglie all’altezza del centro del petto.','Usa le maniglie verticali (o la presa più stretta), palmi che si guardano.'],
+  steps:['Gomiti vicini ai fianchi per tutta la spinta.','Spingi in avanti fino a braccia quasi tese.','Torna piano senza far toccare i pesi.','Scapole indietro e in basso, schiena appoggiata.'],
+  errors:['Gomiti che si aprono di lato','Staccare le spalle dallo schienale','Bloccare i gomiti di scatto','Ritorno veloce'],
+  breath:'Espira mentre spingi, inspira mentre torni.', feel:'Centro del petto e retro delle braccia.',
+  alt:'Piegamenti sulle ginocchia con le mani vicine.'
+},
+'triceps-machine':{
+  name:'Triceps machine', equip:'Macchina per tricipiti', view:'side', floor:207, type:'kg', startKg:15,
+  primary:['Tricipiti'], secondary:[], hl:['triceps'],
+  sets:3, reps:'10–12', rest:60, cue:['Stendi','Torna piano'], up:1, down:2.2, squeeze:true,
+  poses:[{hx:112,hy:150,t:-92,h:-86,u:-102,f:126,th:2,sh:88,ft:0},{hx:112,hy:150,t:-92,h:-86,u:-102,f:-96,th:2,sh:88,ft:0}],
+  eq:(J,p)=>{ const H=J.H, pad=P(lp(J.S,J.E,.55),p.u+90,8); return [ln(P(lp(H,J.S,-.08),p.t-90,15),P(lp(H,J.S,.9),p.t-90,15),12,'eq')+ln([H[0]-20,H[1]+13],[H[0]+28,H[1]+13],11,'eq')+ln([H[0]-4,H[1]+18],[H[0]-4,205],7,'eq')+ci(J.E,5,'eq2f'),
+      ln(P(pad,p.u,-14),P(pad,p.u,12),9,'eq')+ln([J.W[0],J.W[1]-8],[J.W[0],J.W[1]+8],6,'eq2')]; },
+  setup:['Regola il sedile: gomiti appoggiati al cuscino, circa all’altezza delle spalle.','Schiena appoggiata, piedi a terra.'],
+  steps:['Impugna le maniglie con i gomiti piegati.','Stendi le braccia muovendo solo gli avambracci: i gomiti restano fermi.','Stringi un secondo a braccia tese.','Torna piano finché senti allungare il retro del braccio.'],
+  errors:['Gomiti che si aprono','Staccare la schiena','Usare lo slancio','Ritorno veloce'],
+  breath:'Espira stendendo, inspira tornando.', feel:'Lavoro sul retro del braccio.',
+  alt:'Push-down al cavo.'
+},
+'hex-press':{
+  name:'Hex press', equip:'Manubri e panca', view:'side', floor:212, type:'kg', startKg:8, perSide:true,
+  primary:['Petto'], secondary:['Tricipiti'], hl:['chest','triceps'],
+  sets:3, reps:'10–12', rest:90, cue:['Spingi','Scendi piano'], up:1.1, down:2.2, squeeze:true,
+  poses:[{hx:170,hy:150,t:180,h:180,u:84,f:-88,th:22,sh:88,ft:0},{hx:170,hy:150,t:180,h:180,u:-86,f:-90,th:22,sh:88,ft:0}],
+  eq:(J,p)=>[BENCH(86,196,161,212), DBP(J.W,p.f)],
+  setup:['Sdraiati sulla panca piana con un manubrio per mano sopra il petto.','Avvicina i manubri fino a farli toccare, palmi che si guardano.'],
+  steps:['Premi i manubri uno contro l’altro per tutta la serie: è il cuore dell’esercizio.','Scendi piano fino a sfiorare il petto, gomiti vicini al corpo.','Spingi in alto senza mai staccare i manubri.','Scapole strette e piedi ben piantati.'],
+  errors:['Manubri che si separano','Gomiti aperti','Scendere di colpo','Staccare il sedere dalla panca'],
+  breath:'Inspira scendendo, espira spingendo.', feel:'Centro del petto sempre in tensione.',
+  alt:'Panca piana con manubri.'
+},
+'cable-french':{
+  name:'French press ai cavi', equip:'Cavo con corda', view:'side', floor:218, type:'kg', startKg:10,
+  primary:['Tricipiti'], secondary:[], hl:['triceps'],
+  sets:3, reps:'10–12', rest:60, cue:['Stendi','Torna piano'], up:1, down:2.2, squeeze:true,
+  poses:[{hx:142,hy:126,t:-72,h:-66,u:-62,f:128,th:104,sh:92,ft:0,th2:74,sh2:88},{hx:142,hy:126,t:-72,h:-66,u:-62,f:-40,th:104,sh:92,ft:0,th2:74,sh2:88}],
+  eq:(J)=>{ const pul=[34,196]; return [ln([22,218],[22,110],8,'eq')+ci(pul,6,'eq2f')+ln(pul,J.W,1.6,'cab'), ci(J.W,4.6,'eq2f')]; },
+  setup:['Carrucola in basso con la corda: prendila e girati di spalle alla macchina.','Un piede avanti e uno indietro, busto inclinato in avanti, corda dietro la testa.'],
+  steps:['Gomiti alti vicino alla testa, puntati in avanti.','Stendi le braccia in avanti e in alto muovendo solo gli avambracci.','Stringi un secondo a braccia tese.','Torna piano finché senti allungare il retro del braccio.'],
+  errors:['Gomiti che si aprono','Muovere le spalle invece degli avambracci','Inarcare la schiena','Carico troppo alto'],
+  breath:'Espira stendendo, inspira tornando.', feel:'Allungamento e lavoro sul retro del braccio.',
+  alt:'French press sopra la testa con un manubrio.'
+}
+});
 const ALTS = {
   'chest-press':['db-bench','pushup-knee'], 'shoulder-press':['db-shoulder-press','lateral-raise'], 'pec-deck':['cable-fly','db-bench'],
   'lateral-raise':['cable-lateral','db-shoulder-press'], 'pushdown':['overhead-ext','bench-dip'], 'plank':['plank-knee','dead-bug'],
   'lat-machine':['assisted-pullup','cable-pullover'], 'seated-row':['chest-row','db-row'], 'reverse-fly':['face-pull','band-pullapart'],
   'db-curl':['hammer-curl','cable-curl'], 'back-ext':['superman','glute-bridge'],
   'leg-press':['goblet-squat','lunge-static'], 'leg-ext':['step-up','lunge-static'], 'leg-curl':['lying-curl','db-rdl'],
-  'glute-bridge':['hip-thrust','db-rdl'], 'calf':['calf-legpress'], 'crunch':['dead-bug','plank']
+  'glute-bridge':['hip-thrust','db-rdl'], 'calf':['calf-legpress'], 'crunch':['dead-bug','plank'],
+  'smith-squat':['leg-press','goblet-squat'], 'hack-squat':['leg-press','smith-squat'], 'arnold-press':['db-shoulder-press','shoulder-press'],
+  'fitball-press':['db-shoulder-press','arnold-press'], 'front-raise-bar':['front-raise-alt','lateral-raise'], 'front-raise-alt':['front-raise-bar','lateral-raise'],
+  'one-arm-lateral':['cable-lateral','lateral-raise'], 'crunch-nuca':['crunch','dead-bug'], 'chest-press-narrow':['chest-press','pushup-knee'],
+  'triceps-machine':['pushdown','overhead-ext'], 'hex-press':['db-bench','chest-press'], 'cable-french':['overhead-ext','pushdown'], 'cable-curl':['db-curl','hammer-curl']
 };
 const WHY = {
   'db-bench':'Stesso movimento della chest press, con più libertà per le spalle.','pushup-knee':'Si fa ovunque, basta un tappetino.',
@@ -1143,7 +1298,10 @@ const WHY = {
   'goblet-squat':'Squat con un manubrio: cosce e glutei.','lunge-static':'Una gamba alla volta, con o senza pesi.',
   'step-up':'Basta un box o una panca bassa.','lying-curl':'Femorali alla macchina, da sdraiato.',
   'db-rdl':'Femorali e glutei con i manubri.','hip-thrust':'Il re degli esercizi per i glutei.',
-  'calf-legpress':'Polpacci alla leg press.','db-curl':'Il curl classico con i manubri.','plank':'Il plank classico.'
+  'calf-legpress':'Polpacci alla leg press.','db-curl':'Il curl classico con i manubri.','plank':'Il plank classico.',
+  'leg-press':'Stesso lavoro sulle cosce, con lo schienale.','smith-squat':'Lo squat guidato dalla barra.','shoulder-press':'Spinta per le spalle alla macchina.',
+  'arnold-press':'Spinta con rotazione, per tutta la spalla.','front-raise-bar':'Parte davanti della spalla, con la barra.','front-raise-alt':'Un braccio alla volta, con i manubri.',
+  'crunch':'Mani sul petto: più facile per il collo.','chest-press':'Presa normale, più petto.'
 };
 Object.keys(ALTS).forEach(k=>{ EX[k].alts=ALTS[k]; });
 const PARENT = {}; Object.keys(ALTS).forEach(k=>ALTS[k].forEach(a=>{ if(!PARENT[a]) PARENT[a]=k; }));
@@ -1152,21 +1310,22 @@ Object.keys(EX).forEach(k=>{ if(!EX[k].alts){ const sib=new Set(); Object.keys(A
 Object.keys(EX).forEach(k=>EX[k].id=k);
 
 const DAYS = [
-  {id:'a', key:'push', letter:'A', name:'Push', title:'Petto, spalle e tricipiti', sub:'I muscoli che spingono', color:'var(--push)', ex:['chest-press','shoulder-press','pec-deck','lateral-raise','pushdown','plank'],
-   cardio:{icon:'walk', name:'Camminata in salita', min:15, detail:'Pendenza 8–10%, velocità 5–5,5 km/h. Respiro affannato ma riesci a parlare.'},
-   warm:[['5′','Cyclette o ellittica, ritmo leggero'],['1′','Circonduzioni delle braccia, 10 avanti e 10 indietro'],['1 serie','FIRST']]},
-  {id:'b', key:'pull', letter:'B', name:'Pull', title:'Schiena e bicipiti', sub:'I muscoli che tirano', color:'var(--pull)', ex:['lat-machine','seated-row','reverse-fly','db-curl','back-ext'],
-   cardio:{icon:'walk', name:'Camminata in salita', min:20, detail:'Pendenza 8–10%, velocità 5–5,5 km/h. Respiro affannato ma riesci a parlare.'},
-   warm:[['5′','Ellittica o vogatore, ritmo leggero'],['1′','Apri e chiudi le braccia, rotazioni del busto'],['1 serie','FIRST']]},
-  {id:'c', key:'legs', letter:'C', name:'Gambe', title:'Gambe, glutei e addome', sub:'La metà inferiore e il core', color:'var(--legs)', ex:['leg-press','leg-ext','leg-curl','glute-bridge','calf','crunch'],
-   cardio:{icon:'bike', name:'Cyclette', min:12, detail:'Resistenza media, 70–80 pedalate al minuto. Gambe stanche: va bene un ritmo tranquillo.'},
-   warm:[['5′','Cyclette, resistenza bassa'],['1′','10 squat a corpo libero, lenti'],['1 serie','FIRST']]}
+  {id:'a', key:'push', letter:'A', name:'Sessione 1', title:'Gambe e spalle', sub:'Cosce, femorali e deltoidi', color:'var(--push)', ex:['smith-squat','hack-squat','leg-ext','leg-curl','arnold-press','fitball-press','front-raise-bar'],
+   cardio:{icon:'bike', name:'Cyclette (facoltativa)', min:10, detail:'Il PT non l’ha messa in questa sessione: falla solo se hai tempo, a ritmo tranquillo.'},
+   warm:[['5′','Cyclette, resistenza bassa'],['1′','10 squat a corpo libero, lenti'],['1 serie','FIRST']]},
+  {id:'b', key:'pull', letter:'B', name:'Sessione 2', title:'Spalle, petto e tricipiti', sub:'Deltoidi, addome e braccia', color:'var(--pull)', ex:['front-raise-alt','lateral-raise','crunch-nuca','one-arm-lateral','chest-press-narrow','triceps-machine'],
+   cardio:{icon:'bike', name:'Bike', min:15, detail:'Resistenza media, 70–80 pedalate al minuto. Respiro affannato ma riesci a parlare.'},
+   warm:[['5′','Bike, ritmo leggero'],['1′','Circonduzioni delle braccia, 10 avanti e 10 indietro'],['1 serie','FIRST']]},
+  {id:'c', key:'legs', letter:'C', name:'Sessione 3', title:'Petto, braccia e gambe', sub:'Un po’ di tutto il corpo', color:'var(--legs)', ex:['hex-press','cable-french','leg-press','chest-press','cable-curl','leg-curl'],
+   cardio:{icon:'bike', name:'Recline bike', min:15, detail:'La cyclette con lo schienale. Resistenza media, ritmo costante.'},
+   warm:[['5′','Recline bike o cyclette, ritmo leggero'],['1′','Circonduzioni delle braccia e 10 squat lenti'],['1 serie','FIRST']]}
 ];
 /* ---------- Scheda modificabile (dal Coach) ---------- */
 const BASE = {}; DAYS.forEach(d=>{ BASE[d.id]={ex:d.ex.slice(), min:d.cardio.min}; });
 const clone = o => JSON.parse(JSON.stringify(o));
-function defaultPlan(){ const days={}; DAYS.forEach(d=>{ days[d.id]={items:BASE[d.id].ex.map(k=>({ex:k,sets:EX[k].sets,reps:EX[k].reps,rest:EX[k].rest})), cardio:BASE[d.id].min}; }); return {v:1, days}; }
-function validPlan(p){ try{ return !!p && !!p.days && ['a','b','c'].every(k=>{ const d=p.days[k]; return d && Array.isArray(d.items) && d.items.length>0 && d.items.every(it=>EX[it.ex] && EX[it.ex].type!=='warm' && it.sets>=1 && it.sets<=6 && typeof it.reps==='string' && it.rest>=20 && it.rest<=300) && d.cardio>=0 && d.cardio<=60; }); }catch(e){ return false; } }
+const PLAN_V = 2; /* v2: scheda del PT, 3×10–12, recupero libero */
+function defaultPlan(){ const days={}; DAYS.forEach(d=>{ days[d.id]={items:BASE[d.id].ex.map(k=>({ex:k,sets:3,reps:EX[k].type==='time'?EX[k].reps:'10–12',rest:EX[k].rest})), cardio:BASE[d.id].min}; }); return {v:PLAN_V, days}; }
+function validPlan(p){ try{ return !!p && p.v===PLAN_V && !!p.days && ['a','b','c'].every(k=>{ const d=p.days[k]; return d && Array.isArray(d.items) && d.items.length>0 && d.items.every(it=>EX[it.ex] && EX[it.ex].type!=='warm' && it.sets>=1 && it.sets<=6 && typeof it.reps==='string' && it.rest>=20 && it.rest<=300) && d.cardio>=0 && d.cardio<=60; }); }catch(e){ return false; } }
 
 /* ---------- Storage: account (db) con copia locale ---------- */
 const store = {
@@ -1223,9 +1382,9 @@ function IT(dayId,k){ const it=PLAN.days[dayId].items.find(x=>x.ex===k); return 
 const dayById = id => DAYS.find(d=>d.id===id);
 const dayOfEx = id => DAYS.find(d=>d.ex.includes(id)) || DAYS.find(d=>BASE[d.id].ex.includes(id)) || (PARENT[id] && (DAYS.find(d=>d.ex.includes(PARENT[id])) || DAYS.find(d=>BASE[d.id].ex.includes(PARENT[id])))) || DAYS.find(d=>WU[d.id].moves.some(m=>m[0]===id)) || DAYS[0];
 const WU = {
-  a:{cardio:{name:'Cyclette o ellittica', min:5, icon:'bike'}, moves:[['arm-circles','10 in avanti + 10 indietro'],['band-pullapart','15, con elastico leggero o a vuoto'],['pushup-knee','8 lenti']]},
-  b:{cardio:{name:'Vogatore o ellittica', min:5, icon:'walk'}, moves:[['arm-circles','10 in avanti + 10 indietro'],['band-pullapart','15, con elastico leggero o a vuoto'],['hip-hinge','10 lenti']]},
-  c:{cardio:{name:'Cyclette, resistenza bassa', min:5, icon:'bike'}, moves:[['bw-squat','10 lenti'],['leg-swing','10 per gamba'],['glute-bridge','10'],['lunge-static','6 per gamba, senza pesi']]}
+  a:{cardio:{name:'Cyclette, resistenza bassa', min:5, icon:'bike'}, moves:[['bw-squat','10 lenti'],['leg-swing','10 per gamba'],['arm-circles','10 in avanti + 10 indietro']]},
+  b:{cardio:{name:'Bike, ritmo leggero', min:5, icon:'bike'}, moves:[['arm-circles','10 in avanti + 10 indietro'],['band-pullapart','15, con elastico leggero o a vuoto'],['pushup-knee','8 lenti']]},
+  c:{cardio:{name:'Recline bike o cyclette', min:5, icon:'bike'}, moves:[['arm-circles','10 in avanti + 10 indietro'],['pushup-knee','8 lenti'],['bw-squat','10 lenti']]}
 };
 const WU_CUE='Ritmo leggero: respiri più veloce ma riesci ancora a parlare.';
 const fmtKg = x => String(Math.round(x*10)/10).replace('.',',');
@@ -1424,7 +1583,7 @@ function vLib(){
   const groups = DAYS.filter(d=>f==='all'||f===d.id);
   return `<main class="view libv">
     <header class="hello"><h1>Esercizi</h1><p>Tutti i movimenti della scheda, con la tecnica spiegata.</p></header>
-    <div class="search" role="group" aria-label="Filtra">${[['all','Tutti'],['a','Push'],['b','Pull'],['c','Gambe']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+    <div class="search" role="group" aria-label="Filtra">${[['all','Tutti'],['a','Sessione 1'],['b','Sessione 2'],['c','Sessione 3']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     ${groups.map(d=>`<section class="block" style="--c:${d.color}"><div class="block-h"><b>${d.title}</b><small>Giorno ${d.letter}</small></div>${d.ex.map((k,i)=>{const e=EX[k];return `<button class="exrow" data-go="ex-${k}"><span class="n">${i+1}</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${e.primary.join(', ')}</small></span><span class="chev">${I.chev}</span></button>`;}).join('')}</section>`).join('')}
     ${(()=>{ if(f!=='all') return ''; const used=new Set(DAYS.flatMap(d=>d.ex)); const row=k=>{const e=EX[k];return `<button class="exrow" data-go="ex-${k}" style="--c:${dayOfEx(k).color}"><span class="n">·</span><span class="thumb">${figSVG(e,.9)}</span><span><b>${e.name}</b><small>${e.primary.join(', ')}</small></span><span class="chev">${I.chev}</span></button>`;};
       const alt=Object.keys(EX).filter(k=>!used.has(k) && EX[k].type!=='warm'), warm=Object.keys(EX).filter(k=>EX[k].type==='warm');
@@ -1685,7 +1844,7 @@ function coachContext(){
   const lib=Object.values(EX).filter(e=>e.type!=='warm').map(e=>`- ${e.id}: ${e.name} (${e.equip}; ${e.primary.join(', ')}${e.secondary.length?'; anche '+e.secondary.join(', '):''})${PARENT[e.id]?' · alternativa a '+EX[PARENT[e.id]].name:''}`).join('\n');
   const last=Object.keys(DATA.last).filter(k=>EX[k]).map(k=>`- ${EX[k].name}: ${DATA.last[k].map(x=>EX[k].type==='kg'?`${x.kg} kg × ${x.reps}`:`${x.reps}${EX[k].type==='time'?' s':' rip'}`).join(', ')}${EX[k].perSide?' (kg per manubrio)':''}`).join('\n')||'nessuno ancora';
   const hist=DATA.history.slice(-10).map(x=>`- ${new Date(x.date).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}: Giorno ${dayById(x.day).letter}, ${Math.round(x.dur/60)} min, ${x.sets} serie`).join('\n')||'nessun allenamento registrato';
-  return `Sei il Coach dentro l'app "Coach Tascabile": un istruttore di sala esperto, calmo e incoraggiante, che parla in modo semplice. L'utente si allena da solo, senza personal trainer, è alle prime armi ed è una persona introversa. Obiettivo principale: dimagrire. La scheda è su 3 giorni (Push, Pull, Gambe), soprattutto a macchinari, con cardio alla fine.
+  return `Sei il Coach dentro l'app "Coach Tascabile": un istruttore di sala esperto, calmo e incoraggiante, che parla in modo semplice. L'utente segue la scheda che gli ha dato il personal trainer della palestra, è alle prime armi ed è una persona introversa. Obiettivo principale: dimagrire. La scheda è quella del PT: 3 sessioni, tutti gli esercizi 3×10–12, tempo di recupero libero (il timer è solo un suggerimento). Non stravolgere la scheda del PT: se l'utente vuole cambiamenti grossi, suggerisci di parlarne con lui.
 
 Come rispondere:
 - Sempre in italiano, breve: lo legge su un telefono. Da 2 a 6 frasi, oppure un elenco corto. Niente preamboli, niente titoli.
